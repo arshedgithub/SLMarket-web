@@ -914,3 +914,105 @@ html:not(.dark) .ads-page {
 .skip-link:focus {
   top: 12px;
 }
+
+/*
+ * ============================================================
+ * JOBS SITE (jobs.slmarket.lk)
+ * Scoped to [data-site="jobs"] so the marketplace is untouched.
+ * Tailwind names: bg-jobs-primary, text-jobs-muted, and so on.
+ * ============================================================
+ */
+
+[data-site="jobs"] {
+  --jobs-primary: #0e7490;
+  --jobs-primary-hover: #155e75;
+  --jobs-primary-text: #ffffff;
+  --jobs-primary-soft: #ecfeff;
+  --jobs-primary-border: #a5f3fc;
+  --jobs-navy: #0b2545;
+  --jobs-hero-from: #0b2545;
+  --jobs-hero-to: #0e3a5f;
+  --jobs-brand-blue: #1d4ed8; /* logo accents only */
+  --jobs-brand-teal: #0f8b7e; /* logo accents only */
+  --jobs-gold: #b45309;
+  --jobs-gold-soft: #fef3c7;
+  --jobs-text: #0f172a;
+  --jobs-body: #334155;
+  --jobs-muted: #64748b;
+  --jobs-border: #e2e8f0;
+  --jobs-surface: #ffffff;
+  --jobs-bg: #f6f8fa;
+  --jobs-success: #15803d;
+  --jobs-success-soft: #dcfce7;
+  --jobs-danger: #b91c1c;
+  --jobs-danger-soft: #fee2e2;
+  --jobs-info: #1d4ed8;
+  --jobs-info-soft: #dbeafe;
+  --jobs-walkin: #6d28d9;
+  --jobs-walkin-soft: #ede9fe;
+  background: var(--jobs-bg);
+  color: var(--jobs-body);
+}
+
+.dark [data-site="jobs"] {
+  --jobs-primary: #22d3ee;
+  --jobs-primary-hover: #67e8f9;
+  --jobs-primary-text: #083344;
+  --jobs-primary-soft: #083344;
+  --jobs-primary-border: #155e75;
+  --jobs-gold: #fbbf24;
+  --jobs-gold-soft: #3a2a06;
+  --jobs-text: #f1f5f9;
+  --jobs-body: #cbd5e1;
+  --jobs-muted: #94a3b8;
+  --jobs-border: #1f2a44;
+  --jobs-surface: #111a2e;
+  --jobs-bg: #0b1220;
+  --jobs-success: #4ade80;
+  --jobs-success-soft: #052e16;
+  --jobs-danger: #f87171;
+  --jobs-danger-soft: #3b0a0a;
+  --jobs-info: #93c5fd;
+  --jobs-info-soft: #172554;
+  --jobs-walkin: #c4b5fd;
+  --jobs-walkin-soft: #2e1065;
+}
+
+@theme inline {
+  --color-jobs-primary: var(--jobs-primary);
+  --color-jobs-primary-hover: var(--jobs-primary-hover);
+  --color-jobs-primary-text: var(--jobs-primary-text);
+  --color-jobs-primary-soft: var(--jobs-primary-soft);
+  --color-jobs-primary-border: var(--jobs-primary-border);
+  --color-jobs-navy: var(--jobs-navy);
+  --color-jobs-gold: var(--jobs-gold);
+  --color-jobs-gold-soft: var(--jobs-gold-soft);
+  --color-jobs-text: var(--jobs-text);
+  --color-jobs-body: var(--jobs-body);
+  --color-jobs-muted: var(--jobs-muted);
+  --color-jobs-border: var(--jobs-border);
+  --color-jobs-surface: var(--jobs-surface);
+  --color-jobs-bg: var(--jobs-bg);
+  --color-jobs-success: var(--jobs-success);
+  --color-jobs-success-soft: var(--jobs-success-soft);
+  --color-jobs-danger: var(--jobs-danger);
+  --color-jobs-danger-soft: var(--jobs-danger-soft);
+  --color-jobs-info: var(--jobs-info);
+  --color-jobs-info-soft: var(--jobs-info-soft);
+  --color-jobs-walkin: var(--jobs-walkin);
+  --color-jobs-walkin-soft: var(--jobs-walkin-soft);
+}
+
+/* The hero is navy in both themes, with white text and a white search bar. */
+[data-site="jobs"] .jobs-hero {
+  background: linear-gradient(
+    135deg,
+    var(--jobs-hero-from) 0%,
+    var(--jobs-hero-to) 100%
+  );
+  color: #ffffff;
+}
+
+[data-site="jobs"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--jobs-primary);
+}

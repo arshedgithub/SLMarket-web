@@ -48,6 +48,20 @@ model User {
   savedSearches           SavedSearch[]
   recentlyViewedAds       RecentlyViewedAd[]
 
+  // SLMarket Jobs (lib/jobs/ only)
+  jobPostings          JobPosting[]
+  jobApplications      JobApplication[]
+  jobCandidateProfile  JobCandidateProfile?
+  jobCvFiles           JobCvFile[]
+  jobCvAccessLogs      JobCvAccessLog[]
+  jobConsents          JobConsent[]
+  jobSaved             JobSaved[]
+  jobAlerts            JobAlert[]
+  jobExternalClicks    JobExternalApplyClick[]
+  jobAdminAuditLogs    JobAdminAuditLog[]
+  govItemsPublished    GovGazetteItem[]
+  creditLedgerEntries  CreditLedgerEntry[]
+
   @@map("users")
 }
 
@@ -170,6 +184,8 @@ model BusinessProfile {
   verification VerificationRequest?
   offers       BusinessOffer[]
   spotlights   SpotlightCampaign[]
+  jobPostings  JobPosting[]
+  credits      CreditLedgerEntry[]
 
   @@index([ownerId])
   @@index([status])
@@ -276,6 +292,9 @@ model SubscriptionPlan {
   homepageFeatureWeekly Boolean  @default(false)
   isActive              Boolean  @default(true)
   sortOrder             Int      @default(0)
+  // Fair-use limits read by lib/billing/entitlements.ts, e.g.
+  // {"jobPostsPerDay": 5, "activeJobs": 20}. null = the defaults in code.
+  limits                Json?
   createdAt             DateTime @default(now())
 
   subscriptions BusinessSubscription[]
@@ -877,4 +896,463 @@ model SearchTermDaily {
   @@id([term, day])
   @@index([day])
   @@map("search_terms_daily")
+}
+
+// ─── SLMarket Jobs ────────────────────────────────────────────────────────────
+// jobs.slmarket.lk. Only lib/jobs/ reads or writes these tables
+// (lib/jobs/boundary.test.ts enforces it). Sensitive contact data is stored
+// encrypted (lib/security/crypto.ts); see docs/jobs-security.md.
+
+enum JobEmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+}
+
+enum JobWorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum JobSalaryPeriod {
+  HOUR
+  DAY
+  MONTH
+  YEAR
+}
+
+// Used for jobs (what the role needs) and candidates (what they have).
+enum JobExperienceLevel {
+  NONE
+  UNDER_1_YEAR
+  ONE_TO_3_YEARS
+  THREE_TO_5_YEARS
+  FIVE_PLUS_YEARS
+}
+
+enum JobApplyMethod {
+  EASY_APPLY // the saved candidate profile (+ default CV)
+  CV_APPLY // a chosen or newly uploaded CV, optional cover note
+  EXTERNAL // the employer's own https site
+}
+
+enum JobStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  CLOSED
+  EXPIRED
+  REJECTED
+  SUSPENDED
+}
+
+enum JobApplicationStatus {
+  SENT
+  VIEWED
+  SHORTLISTED
+  INTERVIEW
+  HIRED
+  NOT_SELECTED
+  WITHDRAWN
+}
+
+enum JobProfileVisibility {
+  PRIVATE
+  APPLIED_ONLY
+  EMPLOYERS
+}
+
+enum JobCvStatus {
+  UPLOADING
+  READY
+  REJECTED
+  DELETED
+}
+
+enum JobConsentType {
+  PROFILE // creating a candidate profile
+  APPLICATION // sharing a profile and CV with one employer
+}
+
+enum JobAlertKind {
+  JOBS
+  GOVERNMENT
+}
+
+enum JobAlertFrequency {
+  INSTANT
+  DAILY
+  WEEKLY
+}
+
+enum JobAlertChannel {
+  EMAIL
+  PUSH
+}
+
+model JobPosting {
+  id                String              @id @default(cuid())
+  slug              String              @unique // slugified title; URL is /job/{slug}-{id}
+  postedById        String
+  businessProfileId String? // null = "Private employer"
+  title             String
+  description       String
+  responsibilities  String[]            @default([])
+  requirements      String[]            @default([])
+  skills            String[]            @default([])
+  category          String // lib/jobs/taxonomy.ts
+  subcategory       String?
+  employmentType    JobEmploymentType
+  workMode          JobWorkMode         @default(ONSITE)
+  district          String
+  city              String?
+  latitude          Float?
+  longitude         Float?
+  showExactLocation Boolean             @default(false)
+  salaryMin         Int? // rupees
+  salaryMax         Int?
+  salaryPeriod      JobSalaryPeriod     @default(MONTH)
+  salaryVisible     Boolean             @default(true)
+  experienceLevel   JobExperienceLevel  @default(NONE)
+  education         String?
+  languages         String[]            @default([])
+  shiftDetails      String?
+  vacancies         Int                 @default(1)
+  benefits          String[]            @default([]) // ids from lib/jobs/taxonomy.ts
+  applyMethods      JobApplyMethod[]
+  externalUrl       String? // https only
+  externalDomain    String? // host of externalUrl, shown and filterable
+  isWalkIn          Boolean             @default(false)
+  walkInAt          DateTime?
+  walkInLocation    String?
+  isUrgent          Boolean             @default(false)
+  isForeignEmployment Boolean           @default(false)
+  agencyLicenseNo   String?
+  closingDate       DateTime?
+  status            JobStatus           @default(DRAFT)
+  rejectionReason   String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  publishedAt       DateTime?
+  featuredUntil     DateTime?
+  viewCount         Int                 @default(0)
+  legacyListingId   String?             @unique // the marketplace ad it came from
+  legacySlug        String?             @unique
+  // Maintained by the job_postings_search_vector trigger (title, skills,
+  // employer name, description); see the migration.
+  searchVector      Unsupported("tsvector")?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  postedBy       User                    @relation(fields: [postedById], references: [id])
+  business       BusinessProfile?        @relation(fields: [businessProfileId], references: [id], onDelete: SetNull)
+  applications   JobApplication[]
+  saved          JobSaved[]
+  externalClicks JobExternalApplyClick[]
+
+  @@index([status, publishedAt])
+  @@index([status, category, district])
+  @@index([status, closingDate])
+  @@index([businessProfileId])
+  @@index([postedById])
+  @@index([searchVector], type: Gin)
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "job_postings_title_trgm_idx")
+  @@map("job_postings")
+}
+
+model JobApplication {
+  id              String               @id @default(cuid())
+  jobId           String
+  candidateUserId String
+  method          JobApplyMethod
+  status          JobApplicationStatus @default(SENT)
+  note            String? // cover note, up to 2,000 characters
+  cvFileId        String?
+  // What the employer saw when the application was sent. Contact fields
+  // inside are encrypted (lib/security/crypto.ts).
+  profileSnapshot Json
+  viewedAt        DateTime?
+  anonymizedAt    DateTime? // set by the retention job; contact data removed
+  createdAt       DateTime             @default(now())
+  statusUpdatedAt DateTime             @default(now())
+
+  job       JobPosting       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate User             @relation(fields: [candidateUserId], references: [id], onDelete: Cascade)
+  cvFile    JobCvFile?       @relation(fields: [cvFileId], references: [id], onDelete: SetNull)
+  cvAccess  JobCvAccessLog[]
+
+  @@unique([jobId, candidateUserId])
+  @@index([candidateUserId, createdAt])
+  @@index([jobId, status])
+  @@map("job_applications")
+}
+
+model JobCandidateProfile {
+  id                  String               @id @default(cuid())
+  userId              String               @unique
+  fullName            String
+  phoneEncrypted      String? // lib/security/crypto.ts; unverified is fine
+  phoneVerifiedAt     DateTime? // reserved for a later phone check
+  headline            String?
+  currentJobTitle     String? // current or last job
+  education           String?
+  district            String?
+  experienceLevel     JobExperienceLevel?
+  skills              String[]             @default([])
+  summary             String?
+  ageRange            String? // only when a job needs it, e.g. "18-25"
+  visibility          JobProfileVisibility @default(APPLIED_ONLY)
+  preferredCategories String[]             @default([])
+  preferredDistricts  String[]             @default([])
+  defaultCvFileId     String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("job_candidate_profiles")
+}
+
+// A CV in the private R2 bucket. The key holds no personal data:
+// cvs/{userId}/{cuid}.{ext}. Bytes never go in Postgres.
+model JobCvFile {
+  id           String      @id @default(cuid())
+  userId       String
+  storageKey   String      @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  sha256       String?
+  status       JobCvStatus @default(UPLOADING)
+  deletedAt    DateTime?
+  createdAt    DateTime    @default(now())
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications JobApplication[]
+  accessLog    JobCvAccessLog[]
+
+  @@index([userId, status])
+  @@map("job_cv_files")
+}
+
+model JobCvAccessLog {
+  id            String   @id @default(cuid())
+  cvFileId      String
+  viewerUserId  String
+  applicationId String?
+  createdAt     DateTime @default(now())
+
+  cvFile      JobCvFile       @relation(fields: [cvFileId], references: [id], onDelete: Cascade)
+  viewer      User            @relation(fields: [viewerUserId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([cvFileId])
+  @@index([viewerUserId, createdAt])
+  @@map("job_cv_access_log")
+}
+
+model JobConsent {
+  id            String         @id @default(cuid())
+  userId        String
+  type          JobConsentType
+  textVersion   String // which wording was shown, e.g. "application-2026-12"
+  jobId         String?
+  applicationId String?
+  createdAt     DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("job_consents")
+}
+
+model JobSaved {
+  id        String   @id @default(cuid())
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@map("job_saved")
+}
+
+// Structured filters (never a URL). kind GOVERNMENT follows gazette types,
+// authorities and districts.
+model JobAlert {
+  id         String            @id @default(cuid())
+  userId     String
+  kind       JobAlertKind      @default(JOBS)
+  filters    Json
+  frequency  JobAlertFrequency @default(DAILY)
+  channels   JobAlertChannel[]
+  lastSentAt DateTime?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([kind, frequency])
+  @@map("job_alerts")
+}
+
+// "Apply on company website" clicks, for employer stats. No personal data
+// beyond the user id when signed in.
+model JobExternalApplyClick {
+  id        String   @id @default(cuid())
+  jobId     String
+  userId    String?
+  createdAt DateTime @default(now())
+
+  job  JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([jobId, createdAt])
+  @@map("job_external_apply_clicks")
+}
+
+model JobAdminAuditLog {
+  id          String   @id @default(cuid())
+  adminUserId String
+  action      String // e.g. "job.approve", "gov.publish"
+  targetType  String // "job" | "application" | "candidate" | "gov_item" | ...
+  targetId    String
+  details     Json? // never personal data
+  createdAt   DateTime @default(now())
+
+  admin User @relation(fields: [adminUserId], references: [id])
+
+  @@index([targetType, targetId])
+  @@index([adminUserId, createdAt])
+  @@map("job_admin_audit_log")
+}
+
+// ─── Government gazette items (jobs.slmarket.lk/government) ──────────────────
+// Summaries that link to the official gazette; copies of gazette PDFs are
+// never hosted.
+
+enum GovItemType {
+  VACANCY
+  EXAM
+  SELECTION_RESULT
+  NOTICE
+}
+
+enum GovAuthorityLevel {
+  CENTRAL
+  PROVINCIAL
+  OTHER
+}
+
+enum GovItemStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum GovLanguage {
+  EN
+  SI
+  TA
+}
+
+model GovAuthority {
+  id        String            @id @default(cuid())
+  name      String
+  nameSi    String?
+  nameTa    String?
+  slug      String            @unique
+  level     GovAuthorityLevel @default(CENTRAL)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  items GovGazetteItem[]
+
+  @@map("gov_authorities")
+}
+
+model GovGazetteItem {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  type                GovItemType
+  title               String
+  titleSi             String?
+  titleTa             String?
+  issuingAuthorityId  String
+  gazetteNumber       String?
+  gazetteDate         DateTime?
+  summary             String
+  eligibility         String        @default("")
+  ageMin              Int?
+  ageMax              Int?
+  qualifications      String[]      @default([])
+  vacancies           Int?
+  salaryScale         String?
+  districts           String[]      @default([]) // ["ALL"] = island-wide
+  // Ordered [{ "label": "Applications close", "date": "2027-01-15" }, ...]
+  keyDates            Json          @default("[]")
+  applicationClosesAt DateTime?
+  examDate            DateTime?
+  howToApply          String        @default("") // markdown subset
+  documentsNeeded     String[]      @default([])
+  officialUrl         String // https, required
+  officialPdfUrl      String?
+  languagesAvailable  GovLanguage[]
+  relatedItemIds      String[]      @default([])
+  status              GovItemStatus @default(DRAFT)
+  publishedById       String
+  verifiedAt          DateTime?
+  // Maintained by the gov_gazette_items_search_vector trigger.
+  searchVector        Unsupported("tsvector")?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  authority   GovAuthority @relation(fields: [issuingAuthorityId], references: [id])
+  publishedBy User         @relation(fields: [publishedById], references: [id])
+
+  @@index([type, status, applicationClosesAt])
+  @@index([issuingAuthorityId])
+  @@index([status, examDate])
+  @@index([searchVector], type: Gin)
+  @@map("gov_gazette_items")
+}
+
+// ─── Credits (entitlements groundwork; no payments yet) ───────────────────────
+
+enum CreditType {
+  JOB_POST
+  FEATURED_JOB
+}
+
+enum CreditSource {
+  PLAN
+  ADMIN_GRANT
+  PROMO
+  USAGE
+  ORDER
+}
+
+model CreditLedgerEntry {
+  id                     String       @id @default(cuid())
+  ownerUserId            String?
+  ownerBusinessProfileId String?
+  creditType             CreditType
+  delta                  Int // + granted, - used
+  source                 CreditSource
+  reference              String?
+  expiresAt              DateTime?
+  createdAt              DateTime     @default(now())
+
+  ownerUser     User?            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  ownerBusiness BusinessProfile? @relation(fields: [ownerBusinessProfileId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, creditType])
+  @@index([ownerBusinessProfileId, creditType])
+  @@map("credit_ledger")
 }

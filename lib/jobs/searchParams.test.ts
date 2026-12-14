@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { parseSearchParams } from "./searchParams";
+import { searchPath } from "./routes";
+
+describe("parseSearchParams", () => {
+  it("keeps valid values", () => {
+    expect(
+      parseSearchParams({
+        q: " driver ",
+        category: "driver",
+        location: "colombo",
+        type: "PART_TIME",
+        mode: "REMOTE",
+        walkIn: "1",
+        sort: "salary",
+        page: "2",
+      }),
+    ).toMatchObject({
+      q: "driver",
+      category: "driver",
+      location: "colombo",
+      type: "PART_TIME",
+      mode: "REMOTE",
+      walkIn: true,
+      sort: "salary",
+      page: 2,
+    });
+  });
+
+  it("drops unknown or malformed values", () => {
+    const p = parseSearchParams({
+      category: "astronaut",
+      location: "atlantis",
+      type: "SOMETIMES",
+      page: "-3",
+      salaryMin: "1e9",
+      foreign: "yes",
+    });
+    expect(Object.values(p).filter((v) => v !== undefined)).toEqual([]);
+  });
+
+  it("takes the first of repeated keys and caps the query length", () => {
+    const p = parseSearchParams({ q: ["a".repeat(300), "b"], page: ["3", "9"] });
+    expect(p.q).toHaveLength(100);
+    expect(p.page).toBe(3);
+  });
+
+  it("round-trips through searchPath", () => {
+    const params = { q: "sales", category: "sales", walkIn: true as const, page: 2 };
+    const qs = new URLSearchParams(searchPath(params).split("?")[1]);
+    expect(parseSearchParams(Object.fromEntries(qs))).toMatchObject(params);
+  });
+});
