@@ -28,8 +28,8 @@ Only `dev` and `hotfix/*` may open PRs into `main`; CI enforces it.
 | **CI passed**          | the single check to require in branch protection                                                       |
 
 **`deploy.yml`** runs on every push to `dev` or `main`:
-CI → `prisma migrate deploy` on that environment's database → `vercel build` → `vercel deploy`
-→ smoke test of the live URL. Vercel's own git deploys for `dev` and `main` are off
+CI → `prisma migrate deploy` on that environment's database → `vercel deploy` (Vercel builds it,
+so Sensitive environment variables are available) → smoke test of the live URL. Vercel's own git deploys for `dev` and `main` are off
 (`vercel.json`), so nothing reaches those environments without passing CI.
 
 **`codeql.yml`**: security analysis on PRs, pushes and weekly. Results: Security → Code scanning.

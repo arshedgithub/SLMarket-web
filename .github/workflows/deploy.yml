@@ -4,8 +4,8 @@ name: Deploy
 #         (dev database, dev env vars), optionally aliased to a fixed domain.
 # main -> "production" environment: Vercel production (slmarket.lk).
 #
-# Order: CI (the full quality gate) -> database migrations -> Vercel build
-# and deploy -> smoke test of the live URL. Vercel's own git deploys for
+# Order: CI (the full quality gate) -> database migrations -> build and
+# deploy on Vercel -> smoke test of the live URL. Vercel's own git deploys for
 # dev and main are switched off in vercel.json, so this is the only path
 # to those environments. Feature-branch PR previews still come from Vercel.
 #
@@ -27,8 +27,9 @@ permissions:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
   HUSKY: "0"
-  # Vercel CLI major version; bump deliberately.
-  VERCEL_CLI: vercel@41
+  # Vercel CLI major version; bump deliberately. Uploads need 47.2.2 or
+  # later (older versions are refused by the deploy endpoint).
+  VERCEL_CLI: vercel@69
 
 jobs:
   ci:
@@ -87,31 +88,20 @@ jobs:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
         run: npx prisma migrate deploy
 
-      - name: Pull Vercel settings and environment variables
-        run: |
-          if [[ "$IS_PROD" == "true" ]]; then
-            npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
-          else
-            # Preview variables scoped to the dev branch (dev database etc.).
-            npx --yes "$VERCEL_CLI" pull --yes --environment=preview --git-branch=dev --token="$VERCEL_TOKEN"
-          fi
-
-      - name: Build
-        run: |
-          if [[ "$IS_PROD" == "true" ]]; then
-            npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
-          else
-            npx --yes "$VERCEL_CLI" build --token="$VERCEL_TOKEN"
-          fi
-
-      - name: Deploy
+      # Vercel builds the app on its own servers. Builds there can read the
+      # project's Sensitive environment variables; a build on this runner
+      # (vercel pull + vercel build + deploy --prebuilt) gets them as empty
+      # strings and fails. The dev deployment carries the git branch "dev"
+      # (actions/checkout checks out the branch), so Preview variables scoped
+      # to the dev branch apply.
+      - name: Build and deploy on Vercel
         id: deploy
         run: |
           meta=(--meta "githubCommitSha=$GITHUB_SHA" --meta "githubCommitRef=$GITHUB_REF_NAME" --meta "githubRunId=$GITHUB_RUN_ID")
           if [[ "$IS_PROD" == "true" ]]; then
-            url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod "${meta[@]}" --token="$VERCEL_TOKEN")
+            url=$(npx --yes "$VERCEL_CLI" deploy --prod "${meta[@]}" --token="$VERCEL_TOKEN")
           else
-            url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt "${meta[@]}" --token="$VERCEL_TOKEN")
+            url=$(npx --yes "$VERCEL_CLI" deploy "${meta[@]}" --token="$VERCEL_TOKEN")
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
