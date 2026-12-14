@@ -18,9 +18,11 @@ export type CategoryGridItem = {
 const ALWAYS_IN_MORE = new Set(["other"]);
 
 /*
- * The categories people browse most, with ads in them: 8 on desktops (one
- * row of 9 with "More"), 7 below that (two rows of 4). "More" opens the
- * All categories menu (the one behind "Browse ads" in the header).
+ * 8 headline categories on desktops (one row of 9 with "More"), 7 below that
+ * (two rows of 4). Categories with ads come first, then the rest fill the
+ * row in list order (config/const/navLinks.ts), so the grid is never empty
+ * on a new or quiet marketplace. "More" opens the All categories menu (the
+ * one behind "Browse ads" in the header).
  */
 export function CategoryGrid({
   heading,
@@ -32,9 +34,11 @@ export function CategoryGrid({
   moreLabel: string;
 }) {
   const openCategories = useCategoryModalStore((s) => s.open);
-  const visible = items
-    .filter((i) => i.count > 0 && !ALWAYS_IN_MORE.has(i.id))
-    .slice(0, 8);
+  const headline = items.filter((i) => !ALWAYS_IN_MORE.has(i.id));
+  const visible = [
+    ...headline.filter((i) => i.count > 0),
+    ...headline.filter((i) => i.count === 0),
+  ].slice(0, 8);
 
   return (
     <div>

@@ -32,6 +32,12 @@ CI → `prisma migrate deploy` on that environment's database → `vercel deploy
 so Sensitive environment variables are available) → smoke test of the live URL. Vercel's own git deploys for `dev` and `main` are off
 (`vercel.json`), so nothing reaches those environments without passing CI.
 
+**`seed-dev.yml`**: run by hand (Actions → Seed dev database → Run workflow, branch `dev`) to load the
+demo businesses and ads from `prisma/seed.ts` into the **development** database. It only runs on `dev`
+with the `development` environment secrets, so production never gets demo data. Required reference
+data (the Free, Basic and Pro subscription plans) comes from a migration instead, so every database
+has it.
+
 **`codeql.yml`**: security analysis on PRs, pushes and weekly. Results: Security → Code scanning.
 
 **Dependabot**: weekly grouped dependency and GitHub Actions updates as PRs into `dev`.
