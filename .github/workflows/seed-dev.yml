@@ -1,0 +1,43 @@
+name: Seed dev database
+
+# Loads the demo businesses and ads (prisma/seed.ts; photos in the
+# development Cloudinary account) into the DEVELOPMENT database, so the dev
+# site has realistic content. Safe to run again: everything is upserted.
+#
+# Run by hand: Actions -> Seed dev database -> Run workflow (branch: dev).
+# Production never gets demo data: this job only runs on the dev branch and
+# only reads the "development" environment's database secrets.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  HUSKY: "0"
+
+jobs:
+  seed:
+    name: Seed the development database
+    if: github.ref_name == 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: development
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      # Same order as a deploy: the schema first, then the data.
+      - name: Apply database migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: npx prisma migrate deploy
+
+      - name: Seed demo data
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: npm run db:seed
