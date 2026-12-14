@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Spotlight } from "@/lib/spotlight/types";
+import { PremiumBusinessCard } from "./PremiumBusinessCard";
 import { useSpotlightTracking } from "./useSpotlights";
 
 /*
@@ -413,6 +414,45 @@ function BusinessSpot({
           </div>
         </div>
       </article>
+    );
+  }
+
+  // Premium-tier shops get the navy storefront card (PremiumBusinessCard).
+  // Every spotlight slot is a paid placement, so it carries the "Ad" label.
+  if (b.premium) {
+    return (
+      <PremiumBusinessCard
+        cardRef={tracking.ref as React.RefObject<HTMLElement>}
+        onVisit={tracking.onClick}
+        external={spot.external}
+        shop={{
+          name: b.name,
+          logoUrl: b.logo,
+          coverUrl: cover,
+          verified: b.verified,
+          // Reviews and reply times are not collected yet: rows stay hidden.
+          rating: null,
+          reviewCount: 0,
+          category: b.category,
+          city: b.city,
+          replyTime: null,
+          delivery:
+            b.delivery === "islandwide"
+              ? t("business.highlights.delivery")
+              : b.delivery === "available"
+                ? t("adPage.delivery")
+                : null,
+          adsCount: b.adsCount,
+          href: spot.href,
+          isPaidPlacement: true,
+        }}
+        products={b.thumbs.map((thumb) => ({
+          imageUrl: thumb.image,
+          price: thumb.price,
+          href: `/ad/${thumb.slug}`,
+          alt: thumb.title,
+        }))}
+      />
     );
   }
 

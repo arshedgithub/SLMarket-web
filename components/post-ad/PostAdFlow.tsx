@@ -141,12 +141,18 @@ export function PostAdFlow({
         // shouldn't be blocked by a required field they can't see.
       }
       if (index === 1) {
-        const { min } = getImageLimits(draft.categoryId);
+        const { min, max } = getImageLimits(draft.categoryId);
         if (draft.images.length < min)
           e.images =
             min === 1
               ? "Add at least one photo."
               : `Add at least ${min} photos.`;
+        // e.g. photos added before switching to a category with a lower cap
+        else if (draft.images.length > max)
+          e.images =
+            max === 1
+              ? "Only 1 photo can be added in this category. Remove the extra photos."
+              : `Up to ${max} photos can be added in this category. Remove the extra photos.`;
       }
       if (index === 2) {
         if (
