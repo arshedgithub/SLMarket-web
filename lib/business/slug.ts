@@ -34,11 +34,13 @@ const ROUTES_AND_FUTURE = [
   "business",
   "businesses",
   "careers",
+  "categories",
   "chat",
   "chats",
   "contact",
   "dashboard",
   "deals",
+  "directory",
   "en",
   "help",
   "login",
@@ -59,8 +61,25 @@ const ROUTES_AND_FUTURE = [
   "terms",
 ];
 
+// SLMarket Jobs paths, reserved on their own so they stay reserved after
+// the marketplace "jobs" category goes away. ("at" and "cv" are shorter than
+// SLUG_MIN, so no business could take them anyway; listed for clarity.)
+const JOBS_PATHS = [
+  "jobs",
+  "jobs-host",
+  "at",
+  "employers",
+  "companies",
+  "company",
+  "candidates",
+  "cv",
+  "apply",
+  "government",
+];
+
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   ...ROUTES_AND_FUTURE,
+  ...JOBS_PATHS,
   ...categories.map((c) => c.id),
   ...SRI_LANKA_DISTRICTS.map((d) => slugify(d.name)),
 ]);

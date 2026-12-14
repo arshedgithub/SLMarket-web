@@ -1,0 +1,52 @@
+import {
+  Briefcase,
+  Calculator,
+  Car,
+  Clock,
+  ConciergeBell,
+  Ellipsis,
+  Factory,
+  GraduationCap,
+  HardHat,
+  Headset,
+  House,
+  Laptop,
+  Scissors,
+  ShieldCheck,
+  Shirt,
+  ShoppingCart,
+  Sprout,
+  Stethoscope,
+  Store,
+  Truck,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+
+// The icon names used in lib/jobs/taxonomy.ts, as components. Listed one by
+// one so only these icons end up in the bundle.
+const ICONS: Record<string, LucideIcon> = {
+  Briefcase,
+  Calculator,
+  Car,
+  Clock,
+  ConciergeBell,
+  Ellipsis,
+  Factory,
+  GraduationCap,
+  HardHat,
+  Headset,
+  House,
+  Laptop,
+  Scissors,
+  ShieldCheck,
+  Shirt,
+  ShoppingCart,
+  Sprout,
+  Stethoscope,
+  Store,
+  Truck,
+  Wrench,
+};
+
+export const taxonomyIcon = (name: string): LucideIcon => ICONS[name] ?? Briefcase;

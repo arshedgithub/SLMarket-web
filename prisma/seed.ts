@@ -8,6 +8,7 @@ import {
   SEED_PHOTO_FOCUS,
   SEED_PHOTOS,
 } from "./seed-data";
+import { seedJobs } from "./seed-jobs";
 
 // ─── Subscription plans ─────────────────────────────────────────────────────
 // Business-profile paid plans aren't sold yet, but the rows exist so
@@ -786,6 +787,7 @@ async function main() {
   await seedPlans();
   const { owners, businesses } = await seedBusinesses();
   await seedListings(owners, businesses);
+  await seedJobs(owners, businesses);
   console.log("Seed complete!");
 }
 

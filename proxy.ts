@@ -8,6 +8,13 @@ import { districtFromSlug } from "@/lib/business/directory/geo";
 import { RESERVED_SLUGS } from "@/lib/business/slug";
 import { businessStatus, isShortLinkTarget } from "@/lib/business/status";
 import { isLiveAd } from "@/lib/listings/adView";
+import { jobsEnabled } from "@/lib/flags";
+import {
+  isInternalJobsPath,
+  isJobsHost,
+  parseJobsHosts,
+  routeJobsHost,
+} from "@/lib/jobs/hostRouting";
 import { redis } from "@/lib/redis";
 import {
   canonicalDealsUrl,
@@ -55,6 +62,8 @@ const DIRECTORY_VIEW_PARAMS = [
   "bounds",
 ];
 
+const JOBS_HOSTS = parseJobsHosts(process.env.JOBS_HOST);
+
 const isLocale = (s: string) =>
   (routing.locales as readonly string[]).includes(s);
 
@@ -75,6 +84,21 @@ function notFound(
 }
 
 export default auth(async (req) => {
+  // jobs.slmarket.lk: same app, its own pages under /{locale}/jobs-host.
+  // Locale handling first (adds /en etc.), then the rewrite.
+  if (jobsEnabled() && isJobsHost(req.headers.get("host"), JOBS_HOSTS)) {
+    const intl = handleI18nRouting(req);
+    if (intl.status >= 300 && intl.status < 400) return intl;
+    const { locale, pathname } = splitLocale(req.nextUrl.pathname);
+    const route = routeJobsHost(locale, pathname);
+    if (route.kind === "notFound") return notFound(req, locale);
+    if (route.kind === "pass") return intl;
+    const res = NextResponse.rewrite(
+      new URL(`${route.path}${req.nextUrl.search}`, req.url),
+    );
+    intl.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  }
   // Short link: slmarket.lk/<slug> goes straight (one 301) to the business
   // page, before locale routing adds its own hop. Existing routes always win:
   // anything reserved (routes, categories, districts, future features) is
@@ -127,6 +151,9 @@ export default auth(async (req) => {
   }
 
   const { locale, pathname } = splitLocale(req.nextUrl.pathname);
+
+  // The jobs site's internal segment only exists behind the jobs host.
+  if (isInternalJobsPath(pathname)) return notFound(req, locale);
 
   // One URL per deals result set: ?deal=coupon on /ads or the wrong deals
   // route is a permanent redirect to /ads/deals/coupons, and so on.
