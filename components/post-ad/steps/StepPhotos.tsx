@@ -101,8 +101,12 @@ export function StepPhotos({
         </h2>
         <p className="mt-1 text-sm text-[var(--color-market-text-muted)]">
           {minImages === 0
-            ? `Photos are optional here, but you can add up to ${maxImages} to stand out.`
-            : `Upload clear photos of your item. You can add up to ${maxImages} photos.`}
+            ? maxImages === 1
+              ? "A photo is optional here. You can add 1, such as a logo or poster."
+              : `Photos are optional here, but you can add up to ${maxImages} to stand out.`
+            : maxImages === 1
+              ? "Add 1 clear photo."
+              : `Upload clear photos of your item. You can add up to ${maxImages} photos.`}
         </p>
       </div>
 
@@ -172,7 +176,9 @@ export function StepPhotos({
         </div>
       </div>
 
-      {draft.images.length > 0 && draft.images.length < RECOMMENDED_PHOTOS && (
+      {maxImages >= RECOMMENDED_PHOTOS &&
+        draft.images.length > 0 &&
+        draft.images.length < RECOMMENDED_PHOTOS && (
         <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:bg-blue-950 dark:text-blue-200">
           Add at least {RECOMMENDED_PHOTOS} photos so buyers can see the item
           from every side.

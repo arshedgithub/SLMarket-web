@@ -16,6 +16,43 @@ const valid: AdPayload = {
   district: "Colombo",
 };
 
+describe("photo limits per category", () => {
+  const withImages = (categoryId: string, subcategoryId: string, n: number) =>
+    parseAdPayload({
+      ...valid,
+      categoryId,
+      subcategoryId,
+      images: Array.from({ length: n }, (_, i) => `/p${i}.webp`),
+    });
+
+  it("jobs and education: optional, at most 1", () => {
+    for (const [cat, sub] of [
+      ["jobs", "full-time"],
+      ["education", "tuition-classes"],
+    ]) {
+      expect(withImages(cat, sub, 0).ok).toBe(true);
+      expect(withImages(cat, sub, 1).ok).toBe(true);
+      const two = withImages(cat, sub, 2);
+      expect(two.ok).toBe(false);
+      if (!two.ok) expect(two.errors.images).toMatch(/Only 1 photo/);
+    }
+  });
+
+  it("services: exactly 1", () => {
+    expect(withImages("services", "cleaning", 0).ok).toBe(false);
+    expect(withImages("services", "cleaning", 1).ok).toBe(true);
+    expect(withImages("services", "cleaning", 2).ok).toBe(false);
+  });
+
+  it("other categories: 1 to 5", () => {
+    expect(withImages("electronics", "computers", 0).ok).toBe(false);
+    expect(withImages("electronics", "computers", 5).ok).toBe(true);
+    const six = withImages("electronics", "computers", 6);
+    expect(six.ok).toBe(false);
+    if (!six.ok) expect(six.errors.images).toMatch(/Up to 5 photos/);
+  });
+});
+
 describe("parseAdPayload", () => {
   it("maps a valid payload to listing columns", () => {
     const r = parseAdPayload(valid);

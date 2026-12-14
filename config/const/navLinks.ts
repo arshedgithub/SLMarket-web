@@ -114,6 +114,43 @@ const categoryData: Category[] = [
     ],
   },
   {
+    id: "jobs",
+    name: "Jobs",
+    href: "/jobs",
+    icon: "BriefcaseBusiness",
+    image: img("jobs"),
+    subcategories: [
+      { id: "full-time", name: "Full Time", href: "/jobs?type=full-time" },
+      { id: "part-time", name: "Part Time", href: "/jobs?type=part-time" },
+      {
+        id: "internships",
+        name: "Internships",
+        href: "/jobs?type=internships",
+      },
+      {
+        id: "work-from-home",
+        name: "Work From Home",
+        href: "/jobs?type=work-from-home",
+      },
+      { id: "drivers", name: "Drivers", href: "/jobs?type=drivers" },
+      {
+        id: "domestic-staff",
+        name: "Domestic Staff",
+        href: "/jobs?type=domestic-staff",
+      },
+      {
+        id: "hospitality",
+        name: "Hospitality",
+        href: "/jobs?type=hospitality",
+      },
+      {
+        id: "sales-marketing",
+        name: "Sales & Marketing",
+        href: "/jobs?type=sales-marketing",
+      },
+    ],
+  },
+  {
     id: "electronics",
     name: "Electronics",
     href: "/electronics",
@@ -424,43 +461,6 @@ const categoryData: Category[] = [
         id: "tech-repair",
         name: "Tech Repair",
         href: "/services?type=tech-repair",
-      },
-    ],
-  },
-  {
-    id: "jobs",
-    name: "Jobs",
-    href: "/jobs",
-    icon: "BriefcaseBusiness",
-    image: img("jobs"),
-    subcategories: [
-      { id: "full-time", name: "Full Time", href: "/jobs?type=full-time" },
-      { id: "part-time", name: "Part Time", href: "/jobs?type=part-time" },
-      {
-        id: "internships",
-        name: "Internships",
-        href: "/jobs?type=internships",
-      },
-      {
-        id: "work-from-home",
-        name: "Work From Home",
-        href: "/jobs?type=work-from-home",
-      },
-      { id: "drivers", name: "Drivers", href: "/jobs?type=drivers" },
-      {
-        id: "domestic-staff",
-        name: "Domestic Staff",
-        href: "/jobs?type=domestic-staff",
-      },
-      {
-        id: "hospitality",
-        name: "Hospitality",
-        href: "/jobs?type=hospitality",
-      },
-      {
-        id: "sales-marketing",
-        name: "Sales & Marketing",
-        href: "/jobs?type=sales-marketing",
       },
     ],
   },
