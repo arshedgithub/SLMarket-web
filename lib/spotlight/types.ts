@@ -25,7 +25,11 @@ export type SpotlightBusiness = {
   logo: string | null;
   adsCount: number;
   phone: string | null; // international digits
-  thumbs: { slug: string; title: string; image: string }[];
+  // From its live ads: "islandwide" if any ad offers it, else "available"
+  // if any ad delivers, else null.
+  delivery: "islandwide" | "available" | null;
+  // price in rupees; 0 = free; null = no price shown (contact for price).
+  thumbs: { slug: string; title: string; image: string; price: number | null }[];
 };
 
 export type Spotlight = {

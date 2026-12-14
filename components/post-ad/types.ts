@@ -79,17 +79,20 @@ export const EMPTY_DRAFT: AdDraft = {
   policyAccepted: false,
 };
 
-// Job and service listings are intangible (a role, a service offered) so a
-// photo doesn't carry the same weight it does for a physical item — it's
-// optional there and capped low. Everything else needs at least one photo,
-// up to a more generous cap.
+// Photos per ad, by category (free plan; the same check runs on the
+// server in lib/listings/adPayload.ts):
+//   jobs, education  optional, at most 1 (a logo or poster; jobs fall back
+//                    to the default vacancy thumbnail)
+//   services         exactly 1 (one picture of the work or the provider)
+//   everything else  1 to 5
 export function getImageLimits(categoryId: string): {
   min: number;
   max: number;
 } {
-  if (categoryId === "jobs" || categoryId === "services") {
-    return { min: 0, max: 2 };
+  if (categoryId === "jobs" || categoryId === "education") {
+    return { min: 0, max: 1 };
   }
+  if (categoryId === "services") return { min: 1, max: 1 };
   return { min: 1, max: 5 };
 }
 

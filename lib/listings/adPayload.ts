@@ -88,7 +88,9 @@ export function parseAdPayload(
   const images = Array.isArray(body.images)
     ? body.images.filter((i) => typeof i === "string")
     : [];
-  const minImages = body.categoryId ? getImageLimits(body.categoryId).min : 1;
+  const { min: minImages, max: maxImages } = body.categoryId
+    ? getImageLimits(body.categoryId)
+    : { min: 1, max: 5 };
 
   const errors: Record<string, string> = {};
   if (!body.categoryId || !VALID_CATEGORY_IDS.has(body.categoryId))
@@ -99,6 +101,11 @@ export function parseAdPayload(
   if (!body.description || body.description.trim().length < 20)
     errors.description = "Add a description.";
   if (images.length < minImages) errors.images = "Add at least one photo.";
+  else if (images.length > maxImages)
+    errors.images =
+      maxImages === 1
+        ? "Only 1 photo can be added in this category."
+        : `Up to ${maxImages} photos can be added in this category.`;
   if (!body.city) errors.city = "Choose a location.";
 
   const pricingType = PRICING_TYPE_MAP[body.pricingType ?? "fixed"] ?? "FIXED";

@@ -36,7 +36,15 @@ const businessSelect = {
   listings: {
     where: feedWhere(),
     orderBy: { createdAt: "desc" as const },
-    select: { slug: true, title: true, images: true },
+    select: {
+      slug: true,
+      title: true,
+      images: true,
+      price: true,
+      pricingType: true,
+      islandwideDelivery: true,
+      deliveryAvailable: true,
+    },
   },
 } as const;
 
@@ -54,8 +62,24 @@ type BusinessRow = {
   logoUrl: string | null;
   contactPhone: string | null;
   whatsappNumber: string | null;
-  listings: { slug: string; title: string; images: string[] }[];
+  listings: {
+    slug: string;
+    title: string;
+    images: string[];
+    price: { toString(): string } | null; // Prisma Decimal
+    pricingType: string;
+    islandwideDelivery: boolean;
+    deliveryAvailable: boolean;
+  }[];
 };
+
+// A showcase tile's price chip: 0 for a free item, null when the ad asks
+// buyers to get in touch for the price.
+function thumbPrice(l: BusinessRow["listings"][number]): number | null {
+  if (l.pricingType === "FREE") return 0;
+  if (l.pricingType === "CONTACT" || l.price === null) return null;
+  return Number(l.price.toString());
+}
 
 function toBusiness(b: BusinessRow): SpotlightBusiness {
   return {
@@ -71,13 +95,20 @@ function toBusiness(b: BusinessRow): SpotlightBusiness {
     logo: b.logoUrl ? squareUrl(b.logoUrl, 128) : null,
     adsCount: b.listings.length,
     phone: intlPhone(b.whatsappNumber ?? b.contactPhone),
+    delivery: b.listings.some((l) => l.islandwideDelivery)
+      ? "islandwide"
+      : b.listings.some((l) => l.deliveryAvailable)
+        ? "available"
+        : null,
     thumbs: b.listings
       .filter((l) => l.images[0])
       .slice(0, THUMBS)
       .map((l) => ({
         slug: l.slug,
         title: l.title,
-        image: squareUrl(l.images[0], 160),
+        // Sharp on the premium card's tall showcase tile (up to ~150px wide).
+        image: squareUrl(l.images[0], 320),
+        price: thumbPrice(l),
       })),
   };
 }
