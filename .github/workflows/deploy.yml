@@ -27,8 +27,9 @@ permissions:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
   HUSKY: "0"
-  # Vercel CLI major version; bump deliberately.
-  VERCEL_CLI: vercel@41
+  # Vercel CLI major version; bump deliberately. Uploads need 47.2.2 or
+  # later (older versions are refused by the deploy endpoint).
+  VERCEL_CLI: vercel@69
 
 jobs:
   ci:
