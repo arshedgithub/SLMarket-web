@@ -920,23 +920,23 @@ html:not(.dark) .ads-page {
  * JOBS SITE (jobs.slmarket.lk)
  * Scoped to [data-site="jobs"] so the marketplace is untouched.
  * Tailwind names: bg-jobs-primary, text-jobs-muted, and so on.
+ * Borders over shadows; radius: cards 12px (rounded-xl), buttons
+ * and inputs 10px (rounded-[10px]), chips full.
  * ============================================================
  */
 
 [data-site="jobs"] {
   --jobs-primary: #0e7490;
   --jobs-primary-hover: #155e75;
-  --jobs-primary-text: #ffffff;
+  --jobs-primary-text: #ffffff; /* text on a primary button */
   --jobs-primary-soft: #ecfeff;
   --jobs-primary-border: #a5f3fc;
   --jobs-navy: #0b2545;
   --jobs-hero-from: #0b2545;
   --jobs-hero-to: #0e3a5f;
-  --jobs-brand-blue: #1d4ed8; /* logo accents only */
-  --jobs-brand-teal: #0f8b7e; /* logo accents only */
-  --jobs-gold: #b45309;
-  --jobs-gold-soft: #fef3c7;
-  --jobs-text: #0f172a;
+  --jobs-brand-blue: #1d4ed8; /* small accents only */
+  --jobs-brand-teal: #0f8b7e; /* small accents only */
+  --jobs-text: #0b2545; /* headings and strong text */
   --jobs-body: #334155;
   --jobs-muted: #64748b;
   --jobs-border: #e2e8f0;
@@ -944,14 +944,31 @@ html:not(.dark) .ads-page {
   --jobs-bg: #f6f8fa;
   --jobs-success: #15803d;
   --jobs-success-soft: #dcfce7;
+  --jobs-gold: #b45309; /* warning, featured, "Closes soon" */
+  --jobs-gold-soft: #fef3c7;
   --jobs-danger: #b91c1c;
   --jobs-danger-soft: #fee2e2;
   --jobs-info: #1d4ed8;
   --jobs-info-soft: #dbeafe;
   --jobs-walkin: #6d28d9;
   --jobs-walkin-soft: #ede9fe;
+
+  /* Pillars: text / soft background (lib/jobs/pillars.ts) */
+  --jobs-pillar-private: #0e7490;
+  --jobs-pillar-private-soft: #ecfeff;
+  --jobs-pillar-government: #1e3a8a;
+  --jobs-pillar-government-soft: #e0e7ff;
+  --jobs-pillar-overseas: #0f766e;
+  --jobs-pillar-overseas-soft: #ccfbf1;
+  --jobs-pillar-gazettes: #b45309;
+  --jobs-pillar-gazettes-soft: #fef3c7;
+  --jobs-pillar-walkins: #6d28d9;
+  --jobs-pillar-walkins-soft: #ede9fe;
+
   background: var(--jobs-bg);
   color: var(--jobs-body);
+  font-size: 15px;
+  line-height: 24px;
 }
 
 .dark [data-site="jobs"] {
@@ -960,8 +977,6 @@ html:not(.dark) .ads-page {
   --jobs-primary-text: #083344;
   --jobs-primary-soft: #083344;
   --jobs-primary-border: #155e75;
-  --jobs-gold: #fbbf24;
-  --jobs-gold-soft: #3a2a06;
   --jobs-text: #f1f5f9;
   --jobs-body: #cbd5e1;
   --jobs-muted: #94a3b8;
@@ -970,12 +985,26 @@ html:not(.dark) .ads-page {
   --jobs-bg: #0b1220;
   --jobs-success: #4ade80;
   --jobs-success-soft: #052e16;
+  --jobs-gold: #fbbf24;
+  --jobs-gold-soft: #3a2a06;
   --jobs-danger: #f87171;
   --jobs-danger-soft: #3b0a0a;
   --jobs-info: #93c5fd;
   --jobs-info-soft: #172554;
   --jobs-walkin: #c4b5fd;
   --jobs-walkin-soft: #2e1065;
+
+  /* Light text on dark tints, every pair above 4.5:1 */
+  --jobs-pillar-private: #67e8f9;
+  --jobs-pillar-private-soft: #083344;
+  --jobs-pillar-government: #c7d2fe;
+  --jobs-pillar-government-soft: #1e1b4b;
+  --jobs-pillar-overseas: #5eead4;
+  --jobs-pillar-overseas-soft: #042f2e;
+  --jobs-pillar-gazettes: #fcd34d;
+  --jobs-pillar-gazettes-soft: #3a2a06;
+  --jobs-pillar-walkins: #c4b5fd;
+  --jobs-pillar-walkins-soft: #2e1065;
 }
 
 @theme inline {
@@ -1001,7 +1030,51 @@ html:not(.dark) .ads-page {
   --color-jobs-info-soft: var(--jobs-info-soft);
   --color-jobs-walkin: var(--jobs-walkin);
   --color-jobs-walkin-soft: var(--jobs-walkin-soft);
+  --color-jobs-pillar-private: var(--jobs-pillar-private);
+  --color-jobs-pillar-private-soft: var(--jobs-pillar-private-soft);
+  --color-jobs-pillar-government: var(--jobs-pillar-government);
+  --color-jobs-pillar-government-soft: var(--jobs-pillar-government-soft);
+  --color-jobs-pillar-overseas: var(--jobs-pillar-overseas);
+  --color-jobs-pillar-overseas-soft: var(--jobs-pillar-overseas-soft);
+  --color-jobs-pillar-gazettes: var(--jobs-pillar-gazettes);
+  --color-jobs-pillar-gazettes-soft: var(--jobs-pillar-gazettes-soft);
+  --color-jobs-pillar-walkins: var(--jobs-pillar-walkins);
+  --color-jobs-pillar-walkins-soft: var(--jobs-pillar-walkins-soft);
 }
+
+/* Type scale: Plus Jakarta Sans for headings, Inter for body. */
+[data-site="jobs"] :where(h1, h2, h3, .jobs-display) {
+  font-family: var(--font-heading);
+  color: var(--jobs-text);
+}
+[data-site="jobs"] .jobs-display {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+  [data-site="jobs"] .jobs-display {
+    font-size: 36px;
+    line-height: 44px;
+  }
+}
+[data-site="jobs"] .jobs-h1 { font-size: 28px; line-height: 36px; font-weight: 800; }
+[data-site="jobs"] .jobs-h2 { font-size: 20px; line-height: 28px; font-weight: 700; }
+[data-site="jobs"] .jobs-h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
+[data-site="jobs"] .jobs-small { font-size: 13px; line-height: 20px; }
+
+/* Sinhala and Tamil: one step larger, with looser lines for the taller
+   glyphs. */
+:is(:lang(si), :lang(ta)) [data-site="jobs"] { font-size: 16px; line-height: 1.6; }
+:is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-display { font-size: 30px; line-height: 1.5; }
+@media (min-width: 768px) {
+  :is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-display { font-size: 38px; }
+}
+:is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-h1 { font-size: 30px; line-height: 1.5; }
+:is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-h2 { font-size: 22px; line-height: 1.6; }
+:is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-h3 { font-size: 18px; line-height: 1.6; }
+:is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-small { font-size: 14px; line-height: 1.6; }
 
 /* The hero is navy in both themes, with white text and a white search bar. */
 [data-site="jobs"] .jobs-hero {
@@ -1013,6 +1086,15 @@ html:not(.dark) .ads-page {
   color: #ffffff;
 }
 
+/* Focus: 2px primary ring with a 2px white gap, on every control. */
 [data-site="jobs"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline-color: var(--jobs-primary);
+  outline: 2px solid var(--jobs-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+/* On navy (hero, ecosystem strip) the ring is white so it stays visible. */
+[data-site="jobs"] :where(.jobs-hero, .eco-strip) :where(a, button, input, select):focus-visible,
+.eco-strip :where(a, button):focus-visible {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--jobs-navy, #0b2545);
 }

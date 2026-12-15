@@ -47,8 +47,9 @@ export type JobSearchParams = {
   salaryMin?: number;
   experience?: string;
   posted?: "1d" | "3d" | "7d" | "30d";
-  foreign?: boolean;
-  walkIn?: boolean;
+  foreign?: boolean; // overseas jobs only
+  local?: boolean; // jobs in Sri Lanka only (no overseas)
+  walkIn?: boolean | "week"; // any walk-in, or one in the next 7 days
   sort?: "relevance" | "newest" | "salary" | "closing";
   page?: number;
 };
@@ -64,6 +65,7 @@ const SEARCH_KEYS: (keyof JobSearchParams)[] = [
   "experience",
   "posted",
   "foreign",
+  "local",
   "walkIn",
   "sort",
   "page",
@@ -81,6 +83,10 @@ export function searchPath(params: JobSearchParams = {}): string {
   const s = qs.toString();
   return s ? `/search?${s}` : "/search";
 }
+
+// Overseas jobs. A search filter until the /overseas section is built; links
+// go through here so they move with it.
+export const overseasPath = () => searchPath({ foreign: true });
 
 // ─── Landing pages ───────────────────────────────────────────────────────────
 //   /{category}-jobs   /jobs-in-{district}   /{category}-jobs-in-{district}
@@ -126,6 +132,8 @@ export function parseLandingSegment(
 export const employerPath = (businessSlug: string) =>
   `/${EMPLOYER_PATH}/${businessSlug}`;
 export const companiesPath = () => "/companies";
+// "Post a job": the page for employers.
+export const employersPath = () => "/employers";
 
 // ─── Government ──────────────────────────────────────────────────────────────
 
@@ -154,6 +162,7 @@ export const careerGuidesPath = () => "/career-guides";
 
 // ─── Candidate area ──────────────────────────────────────────────────────────
 
+export const mePath = () => "/me";
 export const meApplicationsPath = () => "/me/applications";
 export const meSavedPath = () => "/me/saved";
 export const meAlertsPath = () => "/me/alerts";

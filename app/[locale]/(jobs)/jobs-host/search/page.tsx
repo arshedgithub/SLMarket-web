@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { searchJobs } from "@/lib/jobs/queries";
 import { parseSearchParams } from "@/lib/jobs/searchParams";
 import { searchPath } from "@/lib/jobs/routes";
-import { JobCard } from "@/components/jobs/JobCard";
+import { JobCards } from "@/components/jobs/JobCards";
 import { SearchFilters } from "@/components/jobs/SearchFilters";
 import { EmptyState } from "@/components/jobs/Section";
 
@@ -47,7 +47,7 @@ export default async function JobSearchPage({ params, searchParams }: Props) {
         <div>
           {jobs.length ? (
             <div className="grid gap-4 xl:grid-cols-2">
-              {jobs.map((job) => <JobCard key={job.id} job={job} />)}
+              <JobCards jobs={jobs} />
             </div>
           ) : (
             <EmptyState

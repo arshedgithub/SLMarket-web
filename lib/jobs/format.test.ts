@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   calendarDaysBetween,
+  capitalizeFirst,
+  formatPlace,
+  startOfSlDay,
   closingState,
   formatPostedAgo,
   formatSalary,
@@ -120,5 +123,41 @@ describe("formatShortDate and formatPostedAgo", () => {
     const d = new Date("2026-12-12T06:00:00Z");
     expect(formatPostedAgo(d, "si", now).length).toBeGreaterThan(0);
     expect(formatPostedAgo(d, "ta", now).length).toBeGreaterThan(0);
+  });
+
+  it("capitalises a relative date that starts a line", () => {
+    expect(capitalizeFirst(formatPostedAgo(new Date("2026-12-14T01:00:00Z"), "en", now), "en")).toBe("Today");
+    expect(capitalizeFirst("2 days ago", "en")).toBe("2 days ago");
+    expect(capitalizeFirst("", "en")).toBe("");
+    const si = formatPostedAgo(new Date("2026-12-12T06:00:00Z"), "si", now);
+    expect(capitalizeFirst(si, "si")).toBe(si);
+  });
+});
+
+describe("formatPlace", () => {
+  it("shows town and district when they differ", () => {
+    expect(formatPlace("Peradeniya", "Kandy")).toBe("Peradeniya, Kandy");
+  });
+  it("never repeats the district", () => {
+    expect(formatPlace("Kandy", "Kandy")).toBe("Kandy");
+    expect(formatPlace("kandy ", "Kandy")).toBe("kandy");
+    expect(formatPlace("Nuwara Eliya", "Nuwara Eliya")).toBe("Nuwara Eliya");
+  });
+  it("falls back to the district alone", () => {
+    expect(formatPlace(null, "Galle")).toBe("Galle");
+    expect(formatPlace(undefined, "Galle")).toBe("Galle");
+    expect(formatPlace("  ", "Galle")).toBe("Galle");
+  });
+});
+
+describe("startOfSlDay", () => {
+  it("is midnight in Sri Lanka, not UTC", () => {
+    // 20:00 UTC on the 13th is already 01:30 on the 14th in Colombo.
+    expect(startOfSlDay(new Date("2026-12-13T20:00:00Z")).toISOString()).toBe(
+      "2026-12-13T18:30:00.000Z",
+    );
+    expect(startOfSlDay(new Date("2026-12-14T06:00:00Z")).toISOString()).toBe(
+      "2026-12-13T18:30:00.000Z",
+    );
   });
 });

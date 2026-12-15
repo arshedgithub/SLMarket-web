@@ -9,16 +9,10 @@ const DISTRICTS = Object.keys(DISTRICT_CENTRES).sort();
 
 // Navy band, white text, white search bar. A plain GET form, so search
 // works before any JavaScript loads.
-export async function JobsHero({
-  locale,
-  activeCount,
-}: {
-  locale: string;
-  activeCount: number;
-}) {
+export async function JobsHero({ locale }: { locale: string }) {
   const t = await getTranslations("jobs");
   return (
-    <section className="jobs-hero">
+    <section className="jobs-hero" data-jobs-hero>
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
         <h1 className="max-w-3xl font-heading text-3xl font-bold tracking-tight sm:text-5xl">
           {t("hero.title")}
@@ -39,6 +33,7 @@ export async function JobsHero({
             <input
               name="q"
               type="search"
+              data-jobs-search
               placeholder={t("hero.whatPlaceholder")}
               className="h-12 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400"
             />
@@ -77,12 +72,6 @@ export async function JobsHero({
             </Link>
           ))}
         </div>
-
-        {activeCount > 0 && (
-          <p className="mt-6 text-sm font-medium text-white/80">
-            {t("hero.liveJobs", { count: activeCount })}
-          </p>
-        )}
       </div>
     </section>
   );

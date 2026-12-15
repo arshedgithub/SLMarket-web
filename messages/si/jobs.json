@@ -4,31 +4,41 @@
     "titleTemplate": "%s | SLMarket Jobs",
     "description": "Search jobs across Sri Lanka from verified employers, plus government vacancies and exam gazettes. Apply in a few taps."
   },
-  "ecosystem": {
-    "label": "SLMarket sites",
-    "marketplace": "Marketplace",
-    "jobs": "Jobs",
-    "businesses": "Businesses"
-  },
   "nav": {
-    "findJobs": "Find jobs",
     "allJobs": "All jobs",
     "companies": "Companies",
-    "government": "Government jobs",
+    "government": "Government",
     "signIn": "Sign in",
     "postJob": "Post a job",
     "menu": "Menu",
     "close": "Close menu",
-    "home": "Home",
     "search": "Search",
     "saved": "Saved",
     "account": "Account",
-    "mainNav": "Main"
+    "mainNav": "Main",
+    "jobs": "Jobs",
+    "overseas": "Overseas",
+    "popularCategories": "Popular categories",
+    "govVacancies": "Vacancies",
+    "govExams": "Exam gazettes",
+    "govResults": "Selection & results",
+    "govNotices": "Notices",
+    "allGovernment": "All government",
+    "searchLabel": "Search jobs",
+    "searchPlaceholder": "Job title, skill, company or gazette",
+    "searchShortcut": "Press / to search",
+    "openSearch": "Search jobs",
+    "accountMenu": "Account and menu",
+    "applications": "Applications",
+    "alerts": "Alerts",
+    "profile": "Job profile",
+    "marketDashboard": "My SLMarket dashboard",
+    "signOut": "Sign out",
+    "sites": "SLMarket sites"
   },
   "hero": {
     "title": "Find your next job in Sri Lanka",
     "subtitle": "Jobs from verified employers, government vacancies and walk-in interviews, all in one place.",
-    "liveJobs": "{count, plural, one {# live job} other {# live jobs}}",
     "whatLabel": "Job title, skill or company",
     "whatPlaceholder": "e.g. driver, accountant, sales",
     "whereLabel": "District",
@@ -62,13 +72,29 @@
     "verified": "Verified employer",
     "urgent": "Urgent",
     "walkIn": "Walk-in",
-    "foreign": "Foreign employment",
+    "foreign": "Overseas",
     "easyApply": "Easy apply",
     "closes": "Closes {date}",
     "closesSoon": "Closes soon",
     "closed": "Closed",
     "walkInOn": "Walk-in {date}",
-    "salaryHidden": "Salary not shown"
+    "salaryHidden": "Salary not shown",
+    "featured": "Featured",
+    "posted": "Posted {ago}",
+    "save": "Save job",
+    "saved": "Saved",
+    "savedToast": "Saved to your jobs",
+    "unsavedToast": "Removed from saved jobs",
+    "saveFailed": "Could not save the job. Try again.",
+    "signInToSave": "Sign in to save jobs",
+    "licensedAgency": "Licensed agency",
+    "gazette": "Gazette",
+    "applicationsClose": "Applications close {date}",
+    "examOn": "Exam: {date}",
+    "vacancies": "{count, plural, one {# vacancy} other {# vacancies}}",
+    "islandWide": "Island-wide",
+    "verifiedItem": "Checked against the official source",
+    "dismiss": "Dismiss"
   },
   "types": {
     "FULL_TIME": "Full time",
@@ -100,7 +126,7 @@
   "tiles": {
     "partTime": "Part time",
     "remote": "Remote",
-    "foreign": "Foreign jobs",
+    "foreign": "Overseas",
     "licensedOnly": "Licensed agencies"
   },
   "categories": {
@@ -149,7 +175,7 @@
     "mode": "Work mode",
     "anyMode": "Any",
     "walkInOnly": "Walk-in only",
-    "foreignOnly": "Foreign employment",
+    "foreignOnly": "Overseas jobs only",
     "sort": "Sort",
     "sortNewest": "Newest",
     "sortSalary": "Highest salary",
@@ -244,5 +270,34 @@
     "slmarket": "SLMarket",
     "safety": "Job safety tips",
     "rights": "All rights reserved."
+  },
+  "pillars": {
+    "label": "Job types",
+    "private": "Private jobs",
+    "government": "Government",
+    "overseas": "Overseas",
+    "gazettes": "Gazettes",
+    "walkins": "Walk-ins this week",
+    "total": "{count, number}",
+    "newToday": "{count, number} new today",
+    "licensedOnly": "Licensed agencies only"
+  },
+  "experienceShort": {
+    "NONE": "No experience",
+    "UNDER_1_YEAR": "Under 1 yr",
+    "ONE_TO_3_YEARS": "1 to 3 yrs",
+    "THREE_TO_5_YEARS": "3 to 5 yrs",
+    "FIVE_PLUS_YEARS": "5+ yrs"
+  },
+  "me": {
+    "title": "Your account",
+    "signedInAs": "Signed in as {name}",
+    "savedTitle": "Saved jobs",
+    "savedEmpty": "Jobs you save appear here. Tap the heart on any job to keep it for later.",
+    "applicationsTitle": "Applications",
+    "applicationsEmpty": "You have not applied for any jobs yet. Applications you send from SLMarket Jobs appear here.",
+    "alertsTitle": "Job alerts",
+    "alertsEmpty": "Job alerts are on the way. Soon you can get new jobs that match your search by email.",
+    "browseJobs": "Browse jobs"
   }
 }

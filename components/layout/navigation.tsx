@@ -46,13 +46,18 @@ import LanguageSwitcher, {
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { logSearch } from "@/lib/search/logSearch";
 import type { MegaMenuAdSlide } from "@/lib/getMegaMenuAds";
+import type { EcosystemData } from "@/lib/site/ecosystem";
+import { AppSwitcher } from "@/components/ecosystem/AppSwitcher";
 
 export default function Navigation({
   megaMenuAds,
   popularSearches = [],
+  ecosystem,
 }: {
   megaMenuAds?: MegaMenuAdSlide[];
   popularSearches?: PopularSearch[];
+  // Set only when ECOSYSTEM_SWITCHER_ENABLED is on: adds the app switcher.
+  ecosystem?: EcosystemData;
 }) {
   const t = useTranslations("nav");
   const tCategories = useTranslations("categories");
@@ -481,6 +486,7 @@ export default function Navigation({
 
             {/* Right cluster (tablet) */}
             <div className="hidden items-center gap-1 md:flex lg:hidden">
+              {ecosystem && <AppSwitcher active="market" data={ecosystem} compact />}
               <LanguageSwitcher />
 
               <button
@@ -559,6 +565,7 @@ export default function Navigation({
 
             {/* Right cluster (desktop) */}
             <div className="hidden items-center gap-2 lg:flex">
+              {ecosystem && <AppSwitcher active="market" data={ecosystem} />}
               <LanguageSwitcher />
 
               <button
@@ -647,6 +654,7 @@ export default function Navigation({
                 in the bottom tab bar, so this stays a slim search +
                 secondary-links trigger. */}
             <div className="flex items-center gap-0.5 md:hidden sm:gap-1">
+              {ecosystem && <AppSwitcher active="market" data={ecosystem} compact />}
               <Link
                 href="/ads"
                 aria-label={t("searchPlaceholder")}

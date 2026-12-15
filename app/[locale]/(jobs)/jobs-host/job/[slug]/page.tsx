@@ -9,7 +9,7 @@ import { closingState, formatPostedAgo, formatSalary, formatShortDate } from "@/
 import { isJobBenefit, benefitLabelKey } from "@/lib/jobs/taxonomy";
 import { ApplyButtons } from "@/components/jobs/ApplyPanel";
 import { EmployerMark } from "@/components/jobs/EmployerMark";
-import { JobCard } from "@/components/jobs/JobCard";
+import { JobCards } from "@/components/jobs/JobCards";
 import { Section } from "@/components/jobs/Section";
 import { salaryWords } from "@/components/jobs/labels";
 
@@ -177,7 +177,7 @@ export default async function JobPage({ params }: Props) {
       {similar.length > 0 && (
         <Section id="similar" title={t("job.similar")}>
           <div className="grid gap-4 md:grid-cols-2">
-            {similar.map((s) => <JobCard key={s.id} job={s} />)}
+            <JobCards jobs={similar} />
           </div>
         </Section>
       )}

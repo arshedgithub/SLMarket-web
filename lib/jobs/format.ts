@@ -70,6 +70,11 @@ export function slDayKey(date: Date): string {
   }).format(date);
 }
 
+// Midnight in Sri Lanka (UTC+05:30, no daylight saving) as an instant.
+export function startOfSlDay(now: Date): Date {
+  return new Date(`${slDayKey(now)}T00:00:00+05:30`);
+}
+
 // Whole Sri Lanka calendar days from `from` to `to` (negative if earlier).
 export function calendarDaysBetween(from: Date, to: Date): number {
   const a = Date.parse(`${slDayKey(from)}T00:00:00Z`);
@@ -107,6 +112,31 @@ export function formatPostedAgo(
   if (days < 14) return rtf.format(-days, "day");
   if (days < 60) return rtf.format(-Math.floor(days / 7), "week");
   return rtf.format(-Math.floor(days / 30), "month");
+}
+
+// "Today" -> "Today": the first letter upper-cased, for a relative date that
+// starts a line. Scripts without case (Sinhala, Tamil) come back unchanged.
+export function capitalizeFirst(text: string, locale: string): string {
+  if (!text) return text;
+  const first = text.codePointAt(0)!;
+  const ch = String.fromCodePoint(first);
+  return ch.toLocaleUpperCase(localeTag(locale)) + text.slice(ch.length);
+}
+
+// ─── Place ───────────────────────────────────────────────────────────────────
+
+// "Peradeniya, Kandy", or just "Kandy" when the town is missing or is the
+// district itself (never "Kandy, Kandy").
+export function formatPlace(
+  city: string | null | undefined,
+  district: string,
+): string {
+  const c = city?.trim();
+  const d = district.trim();
+  if (!c) return d;
+  if (!d || c.localeCompare(d, undefined, { sensitivity: "base" }) === 0)
+    return c;
+  return `${c}, ${d}`;
 }
 
 // ─── Closing date ────────────────────────────────────────────────────────────

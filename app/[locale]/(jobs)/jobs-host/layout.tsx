@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { auth } from "@/auth";
 import { jobsEnabled } from "@/lib/flags";
 import { JOBS_URL } from "@/lib/site/config";
-import { EcosystemBar } from "@/components/jobs/EcosystemBar";
-import { JobsBottomNav } from "@/components/jobs/JobsBottomNav";
+import { getEcosystemData } from "@/lib/site/ecosystem";
+import { getViewer } from "@/lib/jobs/viewer";
+import { EcosystemStrip } from "@/components/ecosystem/EcosystemStrip";
 import { JobsFooter } from "@/components/jobs/JobsFooter";
-import { JobsHeader } from "@/components/jobs/JobsHeader";
 import { JobsLogo } from "@/components/jobs/JobsLogo";
+import { Toaster } from "@/components/jobs/Toaster";
+import { JobsBottomNav } from "@/components/jobs/shell/JobsBottomNav";
+import { JobsHeader } from "@/components/jobs/shell/JobsHeader";
 
 /*
  * Shell of jobs.slmarket.lk. proxy.ts rewrites every page on the jobs host
@@ -42,18 +44,20 @@ export default async function JobsLayout({
   if (!jobsEnabled()) notFound();
   const { locale } = await params;
   setRequestLocale(locale);
-  const signedIn = !!(await auth())?.user;
+  const [viewer, ecosystem] = await Promise.all([getViewer(), getEcosystemData()]);
+  const user = viewer ? { name: viewer.name } : null;
 
   return (
     <div data-site="jobs" className="flex min-h-screen flex-col">
       <a href="#main" className="skip-link">Skip to content</a>
-      <EcosystemBar locale={locale} />
-      <JobsHeader logo={<JobsLogo priority />} signedIn={signedIn} />
+      <EcosystemStrip active="jobs" />
+      <JobsHeader logo={<JobsLogo priority />} user={user} ecosystem={ecosystem} />
       <main id="main" className="flex-1 pb-16 lg:pb-0">
         {children}
       </main>
       <JobsFooter locale={locale} />
-      <JobsBottomNav signedIn={signedIn} />
+      <JobsBottomNav />
+      <Toaster />
     </div>
   );
 }

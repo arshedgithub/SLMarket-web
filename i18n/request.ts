@@ -18,6 +18,7 @@ const NAMESPACES = [
   "storefront",
   "notFound",
   "jobs",
+  "ecosystem",
 ] as const;
 
 export default getRequestConfig(async ({ requestLocale }) => {

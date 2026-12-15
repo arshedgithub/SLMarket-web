@@ -8,17 +8,22 @@ import Footer from "./footer";
 import MessagingProvider from "@/components/messaging/MessagingProvider";
 import type { MegaMenuAdSlide } from "@/lib/getMegaMenuAds";
 import type { PopularSearch } from "@/lib/listings/popularSearches";
+import type { EcosystemData } from "@/lib/site/ecosystem";
+import { EcosystemStrip } from "@/components/ecosystem/EcosystemStrip";
 
 interface LayoutProps {
   children: React.ReactNode;
   megaMenuAds?: MegaMenuAdSlide[];
   popularSearches?: PopularSearch[];
+  // Set only when ECOSYSTEM_SWITCHER_ENABLED is on.
+  ecosystem?: EcosystemData;
 }
 
 export default function Layout({
   children,
   megaMenuAds,
   popularSearches = [],
+  ecosystem,
 }: LayoutProps) {
   const { isDarkMode } = useThemeStore();
 
@@ -35,7 +40,12 @@ export default function Layout({
         Skip to main content
       </a>
 
-      <Navigation megaMenuAds={megaMenuAds} popularSearches={popularSearches} />
+      {ecosystem && <EcosystemStrip active="market" />}
+      <Navigation
+        megaMenuAds={megaMenuAds}
+        popularSearches={popularSearches}
+        ecosystem={ecosystem}
+      />
 
       {/* pb clears the fixed mobile bottom tab bar (see navigation.tsx)
           so it never covers the last bit of page content. */}

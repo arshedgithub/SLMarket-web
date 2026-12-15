@@ -9,7 +9,7 @@ import type { JobSearchParams } from "./routes";
  * applicant data, no contact numbers.
  */
 
-const cardSelect = {
+export const cardSelect = {
   id: true,
   slug: true,
   title: true,
@@ -28,6 +28,8 @@ const cardSelect = {
   walkInLocation: true,
   isUrgent: true,
   isForeignEmployment: true,
+  agencyLicenseNo: true,
+  experienceLevel: true,
   closingDate: true,
   publishedAt: true,
   featuredUntil: true,
@@ -40,7 +42,10 @@ export type JobCardData = Prisma.JobPostingGetPayload<{
   select: typeof cardSelect;
 }>;
 
-const live = (now: Date): Prisma.JobPostingWhereInput => ({
+const daysFrom = (now: Date, days: number) =>
+  new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+export const live = (now: Date): Prisma.JobPostingWhereInput => ({
   status: "ACTIVE",
   OR: [{ closingDate: null }, { closingDate: { gte: now } }],
 });
@@ -69,6 +74,9 @@ const govSelect = {
   applicationClosesAt: true,
   examDate: true,
   gazetteDate: true,
+  gazetteNumber: true,
+  districts: true,
+  verifiedAt: true,
   authority: { select: { name: true, slug: true } },
 } satisfies Prisma.GovGazetteItemSelect;
 
@@ -160,7 +168,10 @@ export async function searchJobs(params: JobSearchParams, now = new Date()) {
     if (district) and.push({ district });
   }
   if (params.foreign) and.push({ isForeignEmployment: true });
-  if (params.walkIn) and.push({ isWalkIn: true });
+  else if (params.local) and.push({ isForeignEmployment: false });
+  if (params.walkIn === "week")
+    and.push({ isWalkIn: true, walkInAt: { gte: now, lte: daysFrom(now, 7) } });
+  else if (params.walkIn) and.push({ isWalkIn: true });
   if (params.salaryMin) and.push({ salaryMax: { gte: params.salaryMin } });
 
   const orderBy: Prisma.JobPostingOrderByWithRelationInput[] =

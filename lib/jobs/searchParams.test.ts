@@ -50,4 +50,19 @@ describe("parseSearchParams", () => {
     const qs = new URLSearchParams(searchPath(params).split("?")[1]);
     expect(parseSearchParams(Object.fromEntries(qs))).toMatchObject(params);
   });
+
+  it("reads walk-ins this week and local-only", () => {
+    expect(parseSearchParams({ walkIn: "week" }).walkIn).toBe("week");
+    expect(parseSearchParams({ walkIn: "1" }).walkIn).toBe(true);
+    expect(parseSearchParams({ walkIn: "month" }).walkIn).toBeUndefined();
+    expect(parseSearchParams({ local: "1" }).local).toBe(true);
+    expect(parseSearchParams({ local: "yes" }).local).toBeUndefined();
+  });
+
+  it("round-trips the pillar filters", () => {
+    for (const params of [{ walkIn: "week" as const }, { local: true as const }]) {
+      const qs = new URLSearchParams(searchPath(params).split("?")[1]);
+      expect(parseSearchParams(Object.fromEntries(qs))).toMatchObject(params);
+    }
+  });
 });

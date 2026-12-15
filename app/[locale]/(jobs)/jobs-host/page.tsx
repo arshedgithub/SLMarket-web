@@ -3,7 +3,7 @@ import { getJobsHome } from "@/lib/jobs/queries";
 import { governmentPath, searchPath, companiesPath } from "@/lib/jobs/routes";
 import { JobsHero } from "@/components/jobs/JobsHero";
 import { QuickTiles } from "@/components/jobs/QuickTiles";
-import { JobCard } from "@/components/jobs/JobCard";
+import { JobCards } from "@/components/jobs/JobCards";
 import { GovTable } from "@/components/jobs/GovTable";
 import { EmployerGrid } from "@/components/jobs/EmployerGrid";
 import { JobsBanners } from "@/components/jobs/Banners";
@@ -24,7 +24,7 @@ export default async function JobsHomePage({
 
   return (
     <>
-      <JobsHero locale={locale} activeCount={data.activeCount} />
+      <JobsHero locale={locale} />
 
       <Section id="browse" title={t("browse")}>
         <QuickTiles />
@@ -37,7 +37,7 @@ export default async function JobsHomePage({
       >
         {data.latest.length ? (
           <div className="grid gap-4 md:grid-cols-2">
-            {data.latest.map((job) => <JobCard key={job.id} job={job} />)}
+            <JobCards jobs={data.latest} />
           </div>
         ) : (
           <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
@@ -52,7 +52,7 @@ export default async function JobsHomePage({
           more={{ href: searchPath({ walkIn: true }), label: t("seeAll") }}
         >
           <div className="grid gap-4 md:grid-cols-2">
-            {data.walkIns.map((job) => <JobCard key={job.id} job={job} />)}
+            <JobCards jobs={data.walkIns} />
           </div>
         </Section>
       )}

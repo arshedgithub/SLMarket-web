@@ -12,6 +12,7 @@ segment; on any other host it is a 404.
 | `JOBS_ENABLED` | `true` (off by default: the jobs site is a 404 without it) |
 | `JOBS_HOST` | hosts served as the jobs site, comma separated |
 | `NEXT_PUBLIC_JOBS_URL` | the jobs site base URL, for links and metadata |
+| `ECOSYSTEM_SWITCHER_ENABLED` | `true` adds the Marketplace / Jobs / Businesses strip and app switcher to the marketplace header (the jobs site always has them) |
 
 Per environment:
 
@@ -49,4 +50,13 @@ Production never gets demo data.
 - `components/jobs/`: the jobs site UI.
 - `app/[locale]/(jobs)/jobs-host/`: the jobs site pages.
 - Theme tokens: `[data-site="jobs"]` in `app/globals.css`, used as Tailwind
-  colours such as `bg-jobs-primary` and `text-jobs-muted`.
+  colours such as `bg-jobs-primary` and `text-jobs-muted`, plus one text and
+  soft colour per pillar (`text-jobs-pillar-overseas`, ...).
+- Pillars (Private jobs, Government, Overseas, Gazettes, Walk-ins this
+  week): defined once in `lib/jobs/pillars.ts`, drawn by
+  `components/jobs/pillars/`. Counts come from `lib/jobs/stats.ts` (Redis,
+  5 minutes) and follow one rule: the total from 100 up, else "N new
+  today", else the label alone.
+- Ecosystem strip and app switcher: `components/ecosystem/`, data from
+  `lib/site/ecosystem.ts`. "One account for all of SLMarket" shows only
+  when `AUTH_COOKIE_DOMAIN` is set.

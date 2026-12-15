@@ -34,6 +34,9 @@ const positiveInt = (v: string | undefined, max: number) => {
   return n >= 1 && n <= max ? n : undefined;
 };
 
+const walkInParam = (v: string | undefined) =>
+  v === "week" ? ("week" as const) : v === "1" || undefined;
+
 export function parseSearchParams(raw: Raw): JobSearchParams {
   const q = first(raw.q)?.slice(0, 100);
   const category = first(raw.category);
@@ -47,7 +50,8 @@ export function parseSearchParams(raw: Raw): JobSearchParams {
     salaryMin: positiveInt(first(raw.salaryMin), 10_000_000),
     posted: oneOf(POSTED, first(raw.posted)),
     foreign: first(raw.foreign) === "1" || undefined,
-    walkIn: first(raw.walkIn) === "1" || undefined,
+    local: first(raw.local) === "1" || undefined,
+    walkIn: walkInParam(first(raw.walkIn)),
     sort: oneOf(SORTS, first(raw.sort)),
     page: positiveInt(first(raw.page), 500),
   };

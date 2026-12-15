@@ -1,0 +1,20 @@
+{
+  "label": "SLMarket sites",
+  "marketplace": "Marketplace",
+  "jobs": "Jobs",
+  "businesses": "Businesses",
+  "switcher": {
+    "button": "SLMarket",
+    "open": "Switch SLMarket site",
+    "title": "SLMarket",
+    "current": "Current site",
+    "marketDesc": "Buy and sell anything",
+    "jobsDesc": "Jobs, government and overseas",
+    "businessesDesc": "Shops and companies near you",
+    "marketCount": "{count, number} live ads",
+    "jobsCount": "{count, number} live jobs",
+    "businessesCount": "{count, number} businesses",
+    "sharedLogin": "One account for all of SLMarket",
+    "close": "Close"
+  }
+}
