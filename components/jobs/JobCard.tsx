@@ -6,6 +6,7 @@ import { jobPath } from "@/lib/jobs/routes";
 import {
   cardBadge,
   cardFacts,
+  employerName,
   hasEasyApply,
   type CardBadge,
 } from "@/lib/jobs/card";
@@ -52,7 +53,7 @@ export async function JobCard({
 }) {
   const t = await getTranslations("jobs");
   const locale = await getLocale();
-  const employer = job.business?.name ?? null;
+  const employer = employerName(job);
   const words = salaryWords(t);
   const salary = formatSalary(job, words);
   const salaryLabel = formatSalaryLabel(job, words);

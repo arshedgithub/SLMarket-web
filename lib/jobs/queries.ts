@@ -36,6 +36,8 @@ export const cardSelect = {
   closingDate: true,
   publishedAt: true,
   featuredUntil: true,
+  sourceType: true,
+  companyName: true, // curated listings: shown in place of a business name
   business: {
     select: { name: true, slug: true, logoUrl: true, isVerified: true },
   },
@@ -247,6 +249,8 @@ export async function getPublicJob(id: string) {
       externalUrl: true,
       externalDomain: true,
       agencyLicenseNo: true,
+      sourceName: true,
+      sourceUrl: true,
       status: true,
       business: {
         select: {

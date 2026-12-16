@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BadgeCheck, CalendarClock, ShieldAlert } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarClock,
+  ExternalLink,
+  Flag,
+  ShieldAlert,
+} from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { inAppApplyEnabled } from "@/lib/flags";
+import { employerName } from "@/lib/jobs/card";
+import { jobPostingJsonLd, jsonLdText } from "@/lib/jobs/jsonLd";
+import { jobsUrl } from "@/lib/site/config";
 import { auth } from "@/auth";
 import {
   getPublicJob,
@@ -37,7 +48,7 @@ async function load(param: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const job = await load(slug);
-  const employer = job.business?.name;
+  const employer = employerName(job);
   return {
     title: employer ? `${job.title} at ${employer}` : job.title,
     description: job.description.slice(0, 160),
@@ -59,7 +70,11 @@ export default async function JobPage({ params }: Props) {
     auth(),
   ]);
   const similar = await getSimilarJobs(job);
-  const employer = job.business?.name ?? t("card.privateEmployer");
+  const employer = employerName(job) ?? t("card.privateEmployer");
+  const curated = job.sourceType === "CURATED";
+  const jsonLd = jobPostingJsonLd(job, jobsUrl(jobPath(job), locale), {
+    inAppApply: inAppApplyEnabled(),
+  });
   const salary = formatSalary(job, salaryWords(t));
   const open = isOpen(job);
   const place = job.city ? `${job.city}, ${job.district}` : job.district;
@@ -102,6 +117,11 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <>
+      {/* schema.org JobPosting (lib/jobs/jsonLd.ts) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
+      />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[1fr_22rem]">
         <article className="space-y-6">
           <header className="rounded-2xl border border-jobs-border bg-jobs-surface p-5 sm:p-6">
@@ -124,6 +144,25 @@ export default async function JobPage({ params }: Props) {
                     />
                   )}
                 </p>
+                {curated && job.sourceName && (
+                  <p className="mt-1 text-sm text-jobs-muted">
+                    {t("curated.listedBy")}
+                    {" · "}
+                    {job.sourceUrl ? (
+                      <a
+                        href={job.sourceUrl}
+                        target="_blank"
+                        rel="nofollow noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-jobs-primary hover:underline"
+                      >
+                        {t("curated.source", { source: job.sourceName })}
+                        <ExternalLink aria-hidden className="size-3.5" />
+                      </a>
+                    ) : (
+                      t("curated.source", { source: job.sourceName })
+                    )}
+                  </p>
+                )}
                 <p className="mt-1 text-sm text-jobs-muted">
                   {place}
                   {job.publishedAt &&
@@ -221,6 +260,25 @@ export default async function JobPage({ params }: Props) {
             <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {t("job.safety")}
           </p>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            {curated && (
+              <Link
+                href={`${jobPath(job)}/claim`}
+                className="font-semibold text-jobs-primary hover:underline"
+              >
+                {t("curated.claimLink")}
+              </Link>
+            )}
+            <Link
+              href={`${jobPath(job)}/remove`}
+              rel="nofollow"
+              className="inline-flex items-center gap-1.5 text-jobs-muted hover:text-jobs-text hover:underline"
+            >
+              <Flag aria-hidden className="size-4" />
+              {t("curated.removalLink")}
+            </Link>
+          </div>
         </article>
 
         <aside className="hidden lg:block">

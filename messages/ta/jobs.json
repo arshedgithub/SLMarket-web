@@ -413,5 +413,41 @@
     "emptyTitle": "Nothing here right now",
     "emptyBody": "This list changes every day. Have a look at all jobs in the meantime.",
     "seeAll": "See all jobs"
+  },
+  "curated": {
+    "listedBy": "Listed by SLMarket Jobs",
+    "source": "Source: {source}",
+    "claimLink": "Are you the employer? Claim this job",
+    "removalLink": "Request removal",
+    "claim": {
+      "title": "Claim this job",
+      "intro": "If this job is yours, claim it. Once our team confirms it, the listing moves to your business profile and you can manage it yourself.",
+      "profile": "Your business profile",
+      "profileNone": "None of these",
+      "email": "Your business email",
+      "emailHelp": "An address at your company domain helps us confirm it faster.",
+      "message": "Anything we should know (optional)",
+      "submit": "Send claim request",
+      "sent": "Thanks. Our team will check your claim and email you.",
+      "signIn": "Sign in to claim this job",
+      "noProfile": "You have no business profile yet. Give your business email and we will help you set one up.",
+      "notCurated": "Only listings added by the SLMarket Jobs team can be claimed."
+    },
+    "removal": {
+      "title": "Request removal",
+      "intro": "Tell us why this listing should come down. Our team reviews every request within 24 hours.",
+      "reason": "Reason",
+      "reasons": {
+        "filled": "The job is filled or closed",
+        "not-ours": "This is my company and we did not post it",
+        "wrong-details": "The details are wrong",
+        "copyright": "It copies our content",
+        "other": "Something else"
+      },
+      "details": "Details (optional)",
+      "email": "Your email, if you want to hear back (optional)",
+      "submit": "Send request",
+      "sent": "Thanks. Our team will review this within 24 hours."
+    }
   }
 }

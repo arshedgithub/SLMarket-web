@@ -1,6 +1,11 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "../lib/db";
 import {
+  curatedJobSchema,
+  type CuratedJobInput,
+} from "../lib/jobs/curatedSchema";
+import { SYSTEM_JOBS_EMAIL, SYSTEM_JOBS_NAME } from "../lib/jobs/curated";
+import {
   jobApplySchema,
   jobLocationSalarySchema,
 } from "../lib/jobs/postingSchema";
@@ -492,6 +497,101 @@ const OVERSEAS_JOBS: SeedJob[] = [
   },
 ];
 
+// Curated listings: fictional companies, sources on the reserved
+// example.com domain. Posted by the system account, as in production.
+const CURATED_JOBS: (CuratedJobInput & {
+  closesInDays: number;
+  postedDaysAgo: number;
+})[] = [
+  {
+    title: "Accounts Executive",
+    companyName: "Harbourline Trading (Demo)",
+    category: "accounting",
+    employmentType: "FULL_TIME",
+    experienceLevel: "ONE_TO_3_YEARS",
+    district: "Colombo",
+    city: "Colombo 02",
+    salaryMin: 85000,
+    salaryMax: 110000,
+    closingDate: "",
+    closesInDays: 12,
+    postedDaysAgo: 1,
+    description:
+      "An import and distribution company is hiring an accounts executive to run day-to-day bookkeeping, supplier payments and monthly reconciliations, and to help prepare for the yearly audit.",
+    requirements: [
+      "Part qualified in accounting",
+      "Two years in a similar role",
+    ],
+    sourceName: "Company careers page",
+    sourceUrl: "https://careers.example.com/harbourline/accounts-executive",
+    applyMethods: ["EXTERNAL"],
+    externalUrl: "https://careers.example.com/harbourline/apply",
+  },
+  {
+    title: "Front Office Associate",
+    companyName: "Seaview Bay Hotels (Demo)",
+    category: "hotel-restaurant",
+    employmentType: "FULL_TIME",
+    district: "Galle",
+    city: "Unawatuna",
+    closingDate: "",
+    closesInDays: 9,
+    postedDaysAgo: 2,
+    description:
+      "A beach hotel needs a front office associate to check guests in and out, handle reservations and answer guest questions in English. Shift work, including weekends.",
+    requirements: ["Good spoken English", "Hotel school certificate preferred"],
+    sourceName: "Newspaper advertisement",
+    sourceUrl: "https://news.example.com/classifieds/front-office-associate",
+    applyMethods: ["EMAIL"],
+    applyEmail: "careers@example.com",
+  },
+  {
+    title: "Warehouse Assistant",
+    companyName: "Lakeside Logistics (Demo)",
+    category: "delivery",
+    employmentType: "CONTRACT",
+    district: "Gampaha",
+    city: "Biyagama",
+    salaryMin: 55000,
+    salaryMax: 65000,
+    closingDate: "",
+    closesInDays: 5,
+    postedDaysAgo: 0,
+    description:
+      "A logistics firm in the free trade zone is taking on warehouse assistants for a six-month contract: receiving goods, picking orders and keeping stock records up to date.",
+    sourceName: "Company website",
+    sourceUrl: "https://www.example.com/lakeside/vacancies",
+    applyMethods: ["EXTERNAL"],
+    externalUrl:
+      "https://www.example.com/lakeside/vacancies/warehouse-assistant",
+  },
+];
+
+async function seedCuratedJobs() {
+  console.log("Seeding curated demo jobs...");
+  const system = await db.user.upsert({
+    where: { email: SYSTEM_JOBS_EMAIL },
+    update: {},
+    create: { email: SYSTEM_JOBS_EMAIL, name: SYSTEM_JOBS_NAME, role: "USER" },
+  });
+  for (const { closesInDays, postedDaysAgo, ...raw } of CURATED_JOBS) {
+    const f = curatedJobSchema.parse({ ...raw, closingDate: at(closesInDays) });
+    const slug = slugify(`${f.title} ${f.companyName}`);
+    const data = {
+      ...f,
+      slug,
+      salaryVisible: !!(f.salaryMin || f.salaryMax),
+      sourceType: "CURATED" as const,
+      postedById: system.id,
+      businessProfileId: null,
+      status: "ACTIVE" as const,
+      publishedAt: at(-postedDaysAgo, 9),
+      lastVerifiedAt: at(-postedDaysAgo, 9),
+    };
+    await db.jobPosting.upsert({ where: { slug }, update: data, create: data });
+  }
+}
+
 export async function seedJobs(
   owners: Record<string, string>,
   businesses: Record<string, string>,
@@ -518,6 +618,8 @@ export async function seedJobs(
     };
     await db.jobPosting.upsert({ where: { slug }, update: data, create: data });
   }
+
+  await seedCuratedJobs();
 
   console.log("Seeding demo government items...");
   const authorityIds: Record<string, string> = {};

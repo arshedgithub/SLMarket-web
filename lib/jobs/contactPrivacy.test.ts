@@ -2,13 +2,19 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// The employer's WhatsApp number and apply email reach the browser only
-// through the /api/jobs/apply redirect. This fails if any other code
-// selects or reads them.
+// The employer's WhatsApp number and apply email reach the public browser
+// only through the /api/jobs/apply redirect. This fails if any other code
+// selects or reads them. Admin-only files that edit curated listings are
+// the one exception (behind the ADMIN role).
 const ALLOWED = new Set([
   "lib/jobs/queries.ts", // getDirectApplyContact only (checked below)
   "lib/jobs/postingSchema.ts",
   "app/api/jobs/apply/[id]/route.ts",
+  // Admin only: create and edit curated listings.
+  "lib/jobs/curated.ts",
+  "lib/jobs/curatedSchema.ts",
+  "components/admin/jobs/CuratedForm.tsx",
+  "app/[locale]/admin/jobs/curated/[id]/page.tsx",
 ]);
 
 function files(dir: string): string[] {

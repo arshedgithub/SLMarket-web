@@ -14,6 +14,7 @@ import {
 } from "@/lib/jobs/format";
 import { overseasRowText } from "@/lib/jobs/rows";
 import { salaryWords } from "@/components/jobs/labels";
+import { employerName } from "@/lib/jobs/card";
 
 // ?src= on every link, so the jobs site can count visits from here.
 const SRC = "slmarket-home";
@@ -84,7 +85,7 @@ async function MarketJobCard({
   const t = await getTranslations({ locale, namespace: "home.jobs" });
   const words = salaryWords(tj);
   const salary = formatSalary(job, words);
-  const employer = job.business?.name ?? tj("card.privateEmployer");
+  const employer = employerName(job) ?? tj("card.privateEmployer");
   const place = job.isForeignEmployment
     ? (overseasRowText(job, locale).destination ??
       formatPlace(job.city, job.district))

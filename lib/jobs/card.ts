@@ -45,3 +45,10 @@ export function cardFacts(job: {
 
 export const hasEasyApply = (methods: readonly JobApplyMethod[]) =>
   methods.includes("EASY_APPLY");
+
+// The name shown for who is hiring: the business profile, or for a curated
+// listing the company name the team entered; null means "Private employer".
+export const employerName = (job: {
+  business?: { name: string } | null;
+  companyName?: string | null;
+}): string | null => job.business?.name ?? job.companyName ?? null;

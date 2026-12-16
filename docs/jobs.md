@@ -78,3 +78,41 @@ and writes `lib/jobs/heroImage.ts`:
 
 TODO(svg): replace the PNG logos with SVG when the vector files exist (smaller
 and sharper at every size).
+
+## How people apply
+
+- **In the app** (Easy apply, Apply with CV): sign-in required, and only while
+  `JOBS_IN_APP_APPLY_ENABLED=true`. While it is off these methods are not shown
+  anywhere (no disabled buttons, no "opens soon").
+- **Straight to the employer**, no account: WhatsApp, email or the employer's
+  https link. WhatsApp and email go through `/api/jobs/apply/{id}?via=...`, a
+  rate-limited redirect, so the number and address are never in page HTML
+  (`lib/jobs/contactPrivacy.test.ts` enforces it).
+- There is no guest application and no guest CV upload.
+
+## Curated listings
+
+Jobs the team finds on a public source and lists in its own words
+(`sourceType = CURATED`, `lib/jobs/curated.ts`, rules in
+`lib/jobs/curatedSchema.ts`).
+
+- Posted by the system account "SLMarket Jobs" (`jobs-team@slmarket.invalid`,
+  no password, cannot sign in). `curatedById` records the admin.
+- Apply only at the source: the company website or gazette link, or a published
+  company email. Never Easy apply, Apply with CV or WhatsApp. No logo, no
+  verified tick, no phone numbers (the schema rejects phone numbers in any text).
+- The job page says "Listed by SLMarket Jobs · Source: {name}" with the source
+  link, and its JSON-LD has `directApply: false`.
+- "Are you the employer? Claim this job" (`/job/{slug}/claim`, sign-in): the
+  team approves in **/admin/jobs/claims** by naming the business profile; the
+  job moves to that profile and becomes an employer listing.
+- "Request removal" (`/job/{slug}/remove`, any job, no account): handled in
+  **/admin/jobs/removals**, target 24 hours (late ones are marked).
+- Create and edit in **/admin/jobs/curated**.
+
+**Weekly cron:** `GET /api/cron/jobs-curated` with the `x-cron-secret` header
+(add it on cron-job.org next to the other crons, e.g. Mondays 04:00 Asia/Colombo).
+It closes curated listings past their closing date, then sends a HEAD request to
+at most 40 source links, one every 1.5 seconds. 404, 410 or an unknown host
+flags the link (listed first in the admin list); 403, 405, 429 and 5xx prove
+nothing and are left alone.

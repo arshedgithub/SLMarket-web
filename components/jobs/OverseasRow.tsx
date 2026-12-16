@@ -6,6 +6,7 @@ import { jobPath } from "@/lib/jobs/routes";
 import { overseasRowText } from "@/lib/jobs/rows";
 import { SalaryText } from "./SalaryText";
 import { salaryWords } from "./labels";
+import { employerName } from "@/lib/jobs/card";
 
 /*
  * An overseas job as a compact list row:
@@ -19,7 +20,7 @@ export async function OverseasRow({ job }: { job: JobCardData }) {
   const t = await getTranslations("jobs");
   const locale = await getLocale();
   const { title, destination } = overseasRowText(job, locale);
-  const agency = job.business?.name ?? t("card.privateEmployer");
+  const agency = employerName(job) ?? t("card.privateEmployer");
 
   return (
     <li className="group relative flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-jobs-bg">

@@ -18,6 +18,7 @@ import {
   User,
   Percent,
   Megaphone,
+  Briefcase,
 } from "lucide-react";
 import { colors } from "@/lib/theme/colors";
 
@@ -60,6 +61,11 @@ export default function AdminShell({ children }: AdminShellProps) {
       label: "Coupons",
       href: "/admin/coupons",
       icon: <Percent className="w-5 h-5" />,
+    },
+    {
+      label: "Jobs",
+      href: "/admin/jobs",
+      icon: <Briefcase className="w-5 h-5" />,
     },
     {
       label: "Reports",

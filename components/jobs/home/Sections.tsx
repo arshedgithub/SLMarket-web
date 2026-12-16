@@ -29,6 +29,7 @@ import {
 import { EmployerGrid } from "../EmployerGrid";
 import { taxonomyIcon } from "../icons";
 import { SeeAll } from "./SeeAll";
+import { employerName } from "@/lib/jobs/card";
 
 /*
  * Home sections below the first screen. Each loads on its own (the page
@@ -128,7 +129,7 @@ export async function WalkInList({
               </h3>
               <p className="jobs-small flex items-center gap-1 truncate font-medium text-jobs-text">
                 <span className="truncate">
-                  {job.business?.name ?? t("card.privateEmployer")}
+                  {employerName(job) ?? t("card.privateEmployer")}
                 </span>
                 {job.business?.isVerified && (
                   <BadgeCheck
