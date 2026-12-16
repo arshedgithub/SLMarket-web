@@ -1,61 +1,56 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { JobCardData } from "@/lib/jobs/queries";
 import { jobPath } from "@/lib/jobs/routes";
-import { PILLARS } from "@/lib/jobs/pillars";
-import { closingState, formatPlace, formatShortDate } from "@/lib/jobs/format";
-import { PillarBadge } from "./pillars/PillarBadge";
+import { overseasRowText } from "@/lib/jobs/rows";
+import { SalaryText } from "./SalaryText";
+import { salaryWords } from "./labels";
 
 /*
- * An overseas job as a compact row: badge, title, the recruiting agency
- * (checked when it has a foreign employment licence number), the agency's
- * location, and the closing date. Jobs do not record the destination
- * country yet, so none is shown.
+ * An overseas job as a compact list row:
+ *   Warehouse Supervisor · Dubai, United Arab Emirates
+ *   Agency name ✓ Licensed agency
+ *   AED 2,000 – 2,500 / month
+ * Facts only: never perks text. The licence tick shows only when the job
+ * carries the agency's licence number. Rows go inside <GovList>.
  */
-export async function OverseasRow({
-  job,
-  showBadge = true,
-  now = new Date(),
-}: {
-  job: JobCardData;
-  showBadge?: boolean;
-  now?: Date;
-}) {
-  const t = await getTranslations("jobs.card");
+export async function OverseasRow({ job }: { job: JobCardData }) {
+  const t = await getTranslations("jobs");
   const locale = await getLocale();
-  const closing = closingState(job.closingDate, now);
-  const agency = job.business?.name ?? t("privateEmployer");
+  const { title, destination } = overseasRowText(job, locale);
+  const agency = job.business?.name ?? t("card.privateEmployer");
 
   return (
-    <article className="group relative flex flex-col gap-1 rounded-xl border border-jobs-border bg-jobs-surface px-4 py-3 transition-colors hover:border-jobs-primary-border">
-      {showBadge && (
-        <div>
-          <PillarBadge pillar={PILLARS.overseas} />
-        </div>
-      )}
-      <h3 className="text-[15px] font-semibold leading-6">
-        <Link
-          href={jobPath(job)}
-          className="line-clamp-2 after:absolute after:inset-0 after:rounded-xl group-hover:text-jobs-primary"
-        >
-          {job.title}
-        </Link>
-      </h3>
-      <p className="jobs-small flex min-w-0 items-center gap-1 text-jobs-muted">
-        <span className="truncate">{agency}</span>
-        {job.agencyLicenseNo && (
-          <BadgeCheck role="img" aria-label={t("licensedAgency")} className="size-4 shrink-0 text-jobs-pillar-overseas" />
-        )}
-      </p>
-      <div className="jobs-small flex flex-wrap items-center justify-between gap-x-3 text-jobs-muted">
-        <span>{formatPlace(job.city, job.district)}</span>
-        {closing.kind === "soon" ? (
-          <span className="font-semibold text-jobs-gold">{t("closesSoon")}</span>
-        ) : closing.kind === "open" && job.closingDate ? (
-          <span>{t("closes", { date: formatShortDate(job.closingDate, locale, now) })}</span>
-        ) : null}
+    <li className="group relative flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-jobs-bg">
+      <div className="min-w-0">
+        <h3 className="text-[15px] leading-6 text-jobs-text">
+          <Link
+            href={jobPath(job)}
+            className="line-clamp-2 after:absolute after:inset-0 group-hover:text-jobs-primary"
+          >
+            <span className="font-semibold">{title}</span>
+            {destination && (
+              <span className="text-jobs-body"> · {destination}</span>
+            )}
+          </Link>
+        </h3>
+        <p className="jobs-small flex min-w-0 flex-wrap items-center gap-x-1 text-jobs-muted">
+          <span className="truncate">{agency}</span>
+          {job.agencyLicenseNo && (
+            <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-jobs-pillar-overseas">
+              <BadgeCheck aria-hidden className="size-4" />
+              {t("card.licensedAgency")}
+            </span>
+          )}
+        </p>
+        <SalaryText
+          salary={job}
+          words={salaryWords(t)}
+          className="jobs-small block font-semibold text-jobs-text"
+        />
       </div>
-    </article>
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-jobs-muted" />
+    </li>
   );
 }

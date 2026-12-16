@@ -29,7 +29,19 @@ export async function generateMetadata({
     metadataBase: new URL(JOBS_URL),
     title: { default: t("title"), template: t("titleTemplate") },
     description: t("description"),
-    icons: { icon: "/images/jobs/icon.png", apple: "/images/jobs/icon.png" },
+    // Jobs host only; the marketplace keeps app/icon.png.
+    icons: {
+      icon: [
+        { url: "/images/jobs/favicon.ico", sizes: "16x16 32x32 48x48" },
+        {
+          url: "/images/jobs/icon-192.png",
+          type: "image/png",
+          sizes: "192x192",
+        },
+      ],
+      apple: { url: "/images/jobs/apple-touch-icon.png", sizes: "180x180" },
+    },
+    manifest: "/images/jobs/manifest.webmanifest",
     openGraph: { siteName: "SLMarket Jobs", type: "website" },
   };
 }
@@ -44,15 +56,24 @@ export default async function JobsLayout({
   if (!jobsEnabled()) notFound();
   const { locale } = await params;
   setRequestLocale(locale);
-  const [viewer, ecosystem] = await Promise.all([getViewer(), getEcosystemData()]);
+  const [viewer, ecosystem] = await Promise.all([
+    getViewer(),
+    getEcosystemData(),
+  ]);
   const user = viewer ? { name: viewer.name } : null;
 
   return (
     <div data-site="jobs" className="flex min-h-screen flex-col">
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <EcosystemStrip active="jobs" />
-      <JobsHeader logo={<JobsLogo priority />} user={user} ecosystem={ecosystem} />
-      <main id="main" className="flex-1 pb-16 lg:pb-0">
+      <JobsHeader
+        logo={<JobsLogo priority />}
+        user={user}
+        ecosystem={ecosystem}
+      />
+      <main id="main" className="min-h-svh flex-1 pb-16 lg:pb-0">
         {children}
       </main>
       <JobsFooter locale={locale} />

@@ -60,3 +60,21 @@ Production never gets demo data.
 - Ecosystem strip and app switcher: `components/ecosystem/`, data from
   `lib/site/ecosystem.ts`. "One account for all of SLMarket" shows only
   when `AUTH_COOKIE_DOMAIN` is set.
+
+## Images and icons
+
+`npm run assets:jobs` (scripts/optimize-jobs-assets.mjs) builds everything in
+`public/images/jobs/` from the originals in `resources-dev/` (not committed)
+and writes `lib/jobs/heroImage.ts`:
+
+- Hero background: AVIF and WebP at 1280, 1920 and the source width (2172;
+  never upscaled). Phones download none of it (navy gradient only); tablets
+  get the 1280 file; Save-Data skips it. The jobs home preloads the matching
+  AVIF for tablet and desktop only.
+- Header logo at 208x36 CSS px (files at 2x) as AVIF, WebP and PNG, plus a
+  light-lettered `logo-dark` for dark mode and the footer.
+- Favicons, touch and maskable icons and `manifest.webmanifest`, used on the
+  jobs host only (the marketplace keeps `app/icon.png`).
+
+TODO(svg): replace the PNG logos with SVG when the vector files exist (smaller
+and sharper at every size).

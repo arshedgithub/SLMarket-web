@@ -40,7 +40,12 @@ const walkInParam = (v: string | undefined) =>
 export function parseSearchParams(raw: Raw): JobSearchParams {
   const q = first(raw.q)?.slice(0, 100);
   const category = first(raw.category);
-  const location = first(raw.location);
+  const rawLocation = first(raw.location);
+  // "Overseas" sits in the hero's location list: it means the overseas
+  // filter, not a district.
+  const overseas = rawLocation === "overseas";
+  const location = overseas ? undefined : rawLocation;
+  const country = first(raw.country)?.toUpperCase();
   return {
     q: q || undefined,
     category: category && isJobCategory(category) ? category : undefined,
@@ -49,7 +54,8 @@ export function parseSearchParams(raw: Raw): JobSearchParams {
     mode: oneOf(MODES, first(raw.mode)),
     salaryMin: positiveInt(first(raw.salaryMin), 10_000_000),
     posted: oneOf(POSTED, first(raw.posted)),
-    foreign: first(raw.foreign) === "1" || undefined,
+    foreign: first(raw.foreign) === "1" || overseas || undefined,
+    country: country && /^[A-Z]{2}$/.test(country) ? country : undefined,
     local: first(raw.local) === "1" || undefined,
     walkIn: walkInParam(first(raw.walkIn)),
     sort: oneOf(SORTS, first(raw.sort)),

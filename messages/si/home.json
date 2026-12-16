@@ -97,5 +97,11 @@
     "title": "සියලු කාණ්ඩ",
     "description": "වාහන සහ දේපළ සිට රැකියා සහ සේවා දක්වා SLMarket.lk හි සෑම කාණ්ඩයක්ම.",
     "intro": "කාණ්ඩයක්, හෝ එහි ඇති වර්ගයක් තෝරන්න."
+  },
+  "jobs": {
+    "eyebrow": "SLMarket Jobs",
+    "heading": "Latest jobs",
+    "seeAll": "See all jobs",
+    "opensOnJobs": "Opens on SLMarket Jobs"
   }
 }

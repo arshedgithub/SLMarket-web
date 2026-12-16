@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { useThemeStore } from "@/store/themeStore";
+import { useDarkMode } from "@/hooks/useDarkMode";
 
 interface FaqItem {
   question: string;
@@ -10,7 +10,7 @@ interface FaqItem {
 }
 
 export default function FaqPage() {
-  const { isDarkMode } = useThemeStore();
+  const { isDarkMode } = useDarkMode();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const faqItems: FaqItem[] = [

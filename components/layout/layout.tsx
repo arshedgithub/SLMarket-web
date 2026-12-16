@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 
-import { useThemeStore } from "@/store/themeStore";
 import Navigation from "./navigation";
 import Footer from "./footer";
 import MessagingProvider from "@/components/messaging/MessagingProvider";
@@ -25,12 +24,6 @@ export default function Layout({
   popularSearches = [],
   ecosystem,
 }: LayoutProps) {
-  const { isDarkMode } = useThemeStore();
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDarkMode);
-  }, [isDarkMode]);
-
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-text)] transition-colors duration-300">
       <a

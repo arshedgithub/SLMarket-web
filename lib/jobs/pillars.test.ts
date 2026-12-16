@@ -26,31 +26,49 @@ describe("pillars", () => {
   it("links each pillar to the right listing", () => {
     expect(PILLARS.private.href).toBe("/search?local=1");
     expect(PILLARS.government.href).toBe("/government");
-    expect(PILLARS.overseas.href).toBe("/search?foreign=1");
-    expect(PILLARS.gazettes.href).toBe("/government/exams");
+    expect(PILLARS.overseas.href).toBe("/overseas");
+    expect(PILLARS.gazettes.href).toBe("/government/gazettes");
     expect(PILLARS.walkins.href).toBe("/search?walkIn=week");
   });
 
   it("marks only overseas with the licensed check", () => {
-    expect(PILLAR_LIST.filter((p) => p.checkBadge).map((p) => p.id)).toEqual(["overseas"]);
+    expect(PILLAR_LIST.filter((p) => p.checkBadge).map((p) => p.id)).toEqual([
+      "overseas",
+    ]);
   });
 });
 
 describe("pillarCountDisplay", () => {
   it("shows the total from PUBLIC_COUNT_MIN up", () => {
     expect(PUBLIC_COUNT_MIN).toBe(100);
-    expect(pillarCountDisplay({ total: 100, newToday: 4 })).toEqual({ kind: "total", count: 100 });
-    expect(pillarCountDisplay({ total: 2481, newToday: 0 })).toEqual({ kind: "total", count: 2481 });
+    expect(pillarCountDisplay({ total: 100, newToday: 4 })).toEqual({
+      kind: "total",
+      count: 100,
+    });
+    expect(pillarCountDisplay({ total: 2481, newToday: 0 })).toEqual({
+      kind: "total",
+      count: 2481,
+    });
   });
 
   it("shows new today instead of a small total", () => {
-    expect(pillarCountDisplay({ total: 99, newToday: 3 })).toEqual({ kind: "newToday", count: 3 });
-    expect(pillarCountDisplay({ total: 10, newToday: 1 })).toEqual({ kind: "newToday", count: 1 });
+    expect(pillarCountDisplay({ total: 99, newToday: 3 })).toEqual({
+      kind: "newToday",
+      count: 3,
+    });
+    expect(pillarCountDisplay({ total: 10, newToday: 1 })).toEqual({
+      kind: "newToday",
+      count: 1,
+    });
   });
 
   it("shows nothing for a small total with nothing new", () => {
-    expect(pillarCountDisplay({ total: 10, newToday: 0 })).toEqual({ kind: "none" });
-    expect(pillarCountDisplay({ total: 0, newToday: 0 })).toEqual({ kind: "none" });
+    expect(pillarCountDisplay({ total: 10, newToday: 0 })).toEqual({
+      kind: "none",
+    });
+    expect(pillarCountDisplay({ total: 0, newToday: 0 })).toEqual({
+      kind: "none",
+    });
     expect(pillarCountDisplay(undefined)).toEqual({ kind: "none" });
   });
 });

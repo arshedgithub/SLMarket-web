@@ -6,7 +6,9 @@ import {
   startOfSlDay,
   closingState,
   formatPostedAgo,
+  formatCompactCount,
   formatSalary,
+  formatSalaryLabel,
   formatShortDate,
   slDayKey,
 } from "./format";
@@ -24,9 +26,9 @@ const salary = (
 });
 
 describe("formatSalary", () => {
-  it("formats a range with a plain hyphen", () => {
+  it("formats a range with a spaced en dash", () => {
     expect(formatSalary(salary(60000, 80000))).toBe(
-      "Rs. 60,000 - 80,000 / month",
+      "Rs. 60,000 \u2013 80,000 / month",
     );
   });
 
@@ -40,18 +42,78 @@ describe("formatSalary", () => {
 
   it("swaps a reversed range", () => {
     expect(formatSalary(salary(80000, 60000))).toBe(
-      "Rs. 60,000 - 80,000 / month",
+      "Rs. 60,000 \u2013 80,000 / month",
     );
   });
 
+  it("shows other currencies by their code", () => {
+    expect(formatSalary(salary(1500, null, { salaryCurrency: "SAR" }))).toBe(
+      "From SAR 1,500 / month",
+    );
+    expect(formatSalary(salary(1500, 1500, { salaryCurrency: "sar" }))).toBe(
+      "SAR 1,500 / month",
+    );
+    expect(formatSalary(salary(2000, 2500, { salaryCurrency: "AED" }))).toBe(
+      "AED 2,000 \u2013 2,500 / month",
+    );
+    expect(
+      formatSalary(
+        salary(5000, null, { salaryCurrency: "LKR", salaryPeriod: "HOUR" }),
+      ),
+    ).toBe("From Rs. 5,000 / hour");
+  });
+
   it("is null when hidden or missing", () => {
-    expect(formatSalary(salary(60000, 80000, { salaryVisible: false }))).toBeNull();
+    expect(
+      formatSalary(salary(60000, 80000, { salaryVisible: false })),
+    ).toBeNull();
     expect(formatSalary(salary(null, null))).toBeNull();
     expect(formatSalary(salary(0, 0))).toBeNull();
   });
 
-  it("never contains an en or em dash", () => {
-    expect(formatSalary(salary(1, 2))).not.toMatch(/[\u2013\u2014]/);
+  it("uses the en dash only between numbers, never an em dash", () => {
+    const text = formatSalary(salary(1, 2))!;
+    expect(text).not.toMatch(/\u2014/);
+    expect(text).toMatch(/\d \u2013 \d/);
+    expect(formatSalary(salary(45000, null))).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+describe("formatSalaryLabel", () => {
+  it("reads a range in words", () => {
+    expect(formatSalaryLabel(salary(60000, 80000))).toBe(
+      "Rs. 60,000 to 80,000 per month",
+    );
+    expect(
+      formatSalaryLabel(
+        salary(2000, 2500, { salaryCurrency: "AED", salaryPeriod: "DAY" }),
+      ),
+    ).toBe("AED 2,000 to 2,500 per day");
+  });
+
+  it("reads single and open-ended values", () => {
+    expect(formatSalaryLabel(salary(45000, null))).toBe(
+      "From Rs. 45,000 per month",
+    );
+    expect(formatSalaryLabel(salary(null, 900, { salaryPeriod: "HOUR" }))).toBe(
+      "Up to Rs. 900 per hour",
+    );
+  });
+
+  it("has no dashes or slashes and is null when hidden", () => {
+    expect(formatSalaryLabel(salary(1, 2))).not.toMatch(/[\u2013\u2014/]/);
+    expect(
+      formatSalaryLabel(salary(1, 2, { salaryVisible: false })),
+    ).toBeNull();
+  });
+});
+
+describe("formatCompactCount", () => {
+  it("is exact below a thousand, then rounds down to K+", () => {
+    expect(formatCompactCount(100)).toBe("100");
+    expect(formatCompactCount(999)).toBe("999");
+    expect(formatCompactCount(1000)).toBe("1K+");
+    expect(formatCompactCount(12_999)).toBe("12K+");
   });
 });
 
@@ -126,7 +188,12 @@ describe("formatShortDate and formatPostedAgo", () => {
   });
 
   it("capitalises a relative date that starts a line", () => {
-    expect(capitalizeFirst(formatPostedAgo(new Date("2026-12-14T01:00:00Z"), "en", now), "en")).toBe("Today");
+    expect(
+      capitalizeFirst(
+        formatPostedAgo(new Date("2026-12-14T01:00:00Z"), "en", now),
+        "en",
+      ),
+    ).toBe("Today");
     expect(capitalizeFirst("2 days ago", "en")).toBe("2 days ago");
     expect(capitalizeFirst("", "en")).toBe("");
     const si = formatPostedAgo(new Date("2026-12-12T06:00:00Z"), "si", now);

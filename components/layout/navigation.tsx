@@ -34,8 +34,7 @@ import { categoryIcon } from "@/config/const/categoryIcons";
 import type { PopularSearch } from "@/lib/listings/popularSearches";
 import type { UserShop } from "@/lib/business/userShops";
 import { useCategoryModalStore } from "@/store/categoryModalStore";
-import { useThemeStore } from "@/store/themeStore";
-import { useTheme } from "next-themes";
+import { useDarkMode } from "@/hooks/useDarkMode";
 import { useOutsideClick } from "@/hooks/useOutsideClick";
 import { useMessagingStore } from "@/store/messagingStore";
 import MessagesPopover from "@/components/messaging/MessagesPopover";
@@ -95,8 +94,7 @@ export default function Navigation({
   const onAdPage = pathname.startsWith("/ad/");
   const [hideBottomNav, setHideBottomNav] = useState(false);
 
-  const { isDarkMode, toggleDarkMode } = useThemeStore();
-  const { theme, setTheme } = useTheme();
+  const { isDarkMode, toggleDarkMode } = useDarkMode();
   const { data: session } = useSession();
 
   // The signed-in user's businesses, for the account menu.
@@ -214,10 +212,7 @@ export default function Navigation({
     router.push(q ? `/ads?q=${encodeURIComponent(q)}` : "/ads");
   };
 
-  const changeTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-    toggleDarkMode();
-  };
+  const changeTheme = toggleDarkMode;
 
   const openCatModal = () => {
     if (isCatModalOpen) {
@@ -486,7 +481,9 @@ export default function Navigation({
 
             {/* Right cluster (tablet) */}
             <div className="hidden items-center gap-1 md:flex lg:hidden">
-              {ecosystem && <AppSwitcher active="market" data={ecosystem} compact />}
+              {ecosystem && (
+                <AppSwitcher active="market" data={ecosystem} compact />
+              )}
               <LanguageSwitcher />
 
               <button
@@ -654,7 +651,9 @@ export default function Navigation({
                 in the bottom tab bar, so this stays a slim search +
                 secondary-links trigger. */}
             <div className="flex items-center gap-0.5 md:hidden sm:gap-1">
-              {ecosystem && <AppSwitcher active="market" data={ecosystem} compact />}
+              {ecosystem && (
+                <AppSwitcher active="market" data={ecosystem} compact />
+              )}
               <Link
                 href="/ads"
                 aria-label={t("searchPlaceholder")}

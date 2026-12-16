@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  inAppApplyEnabled,
   ecosystemSwitcherEnabled,
   isEnabled,
   jobsRedirectsEnabled,
@@ -42,6 +43,18 @@ describe("jobsRedirectsEnabled", () => {
   });
 });
 
+describe("inAppApplyEnabled", () => {
+  it("is off by default and needs the jobs site on", () => {
+    vi.stubEnv("JOBS_ENABLED", "true");
+    vi.stubEnv("JOBS_IN_APP_APPLY_ENABLED", "");
+    expect(inAppApplyEnabled()).toBe(false);
+    vi.stubEnv("JOBS_IN_APP_APPLY_ENABLED", "true");
+    expect(inAppApplyEnabled()).toBe(true);
+    vi.stubEnv("JOBS_ENABLED", "false");
+    expect(inAppApplyEnabled()).toBe(false);
+  });
+});
+
 describe("ecosystem switcher and shared login", () => {
   it("keeps the marketplace switcher off unless set", () => {
     vi.stubEnv("ECOSYSTEM_SWITCHER_ENABLED", "");
@@ -53,6 +66,8 @@ describe("ecosystem switcher and shared login", () => {
   it("treats login as shared only when a cookie domain is set", () => {
     expect(sharedLoginEnabled({})).toBe(false);
     expect(sharedLoginEnabled({ AUTH_COOKIE_DOMAIN: "  " })).toBe(false);
-    expect(sharedLoginEnabled({ AUTH_COOKIE_DOMAIN: ".slmarket.lk" })).toBe(true);
+    expect(sharedLoginEnabled({ AUTH_COOKIE_DOMAIN: ".slmarket.lk" })).toBe(
+      true,
+    );
   });
 });

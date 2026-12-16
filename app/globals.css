@@ -1042,7 +1042,9 @@ html:not(.dark) .ads-page {
   --color-jobs-pillar-walkins-soft: var(--jobs-pillar-walkins-soft);
 }
 
-/* Type scale: Plus Jakarta Sans for headings, Inter for body. */
+/* Type scale: Plus Jakarta Sans for headings, Inter for body. In the
+   components layer, so utilities such as text-white still win. */
+@layer components {
 [data-site="jobs"] :where(h1, h2, h3, .jobs-display) {
   font-family: var(--font-heading);
   color: var(--jobs-text);
@@ -1075,6 +1077,7 @@ html:not(.dark) .ads-page {
 :is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-h2 { font-size: 22px; line-height: 1.6; }
 :is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-h3 { font-size: 18px; line-height: 1.6; }
 :is(:lang(si), :lang(ta)) [data-site="jobs"] .jobs-small { font-size: 14px; line-height: 1.6; }
+}
 
 /* The hero is navy in both themes, with white text and a white search bar. */
 [data-site="jobs"] .jobs-hero {
@@ -1084,6 +1087,36 @@ html:not(.dark) .ads-page {
     var(--jobs-hero-to) 100%
   );
   color: #ffffff;
+}
+
+/* The hero picture (right-aligned, full height, never cropped) fades in
+   from the left so its edge never shows against the navy. */
+[data-site="jobs"] .jobs-hero-art {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+}
+
+/* Over the hero: deep navy on the left where the text sits, clearing
+   towards the right so the picture's icons stay bright. Text keeps 4.5:1
+   because it never reaches the clear part. Phones have no picture; the
+   section's gradient shows through. */
+@media (min-width: 768px) {
+  [data-site="jobs"] .jobs-hero-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(11, 37, 69, 0.92) 0%,
+      rgba(11, 37, 69, 0.8) 40%,
+      rgba(11, 37, 69, 0.25) 70%,
+      rgba(11, 37, 69, 0) 100%
+    );
+  }
+}
+
+/* Horizontal chip rows on phones: scrollable, no scrollbar drawn. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Focus: 2px primary ring with a 2px white gap, on every control. */

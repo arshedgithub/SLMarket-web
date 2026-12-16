@@ -7,6 +7,8 @@ export const salaryWords = (t: T): SalaryWords => ({
   currency: "Rs.",
   from: t("salary.from"),
   upTo: t("salary.upTo"),
+  to: t("salary.to"),
+  perWord: t("salary.per"),
   per: {
     HOUR: t("salary.HOUR"),
     DAY: t("salary.DAY"),

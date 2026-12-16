@@ -17,7 +17,10 @@ export default async function SavedJobsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const viewer = await requireViewer(locale, "/me/saved");
-  const [t, jobs] = await Promise.all([getTranslations("jobs.me"), listSavedJobs(viewer.id)]);
+  const [t, jobs] = await Promise.all([
+    getTranslations("jobs.me"),
+    listSavedJobs(viewer.actor),
+  ]);
   return (
     <MePage title={t("savedTitle")}>
       {jobs.length === 0 ? (

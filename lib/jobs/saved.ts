@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { cardSelect, live } from "./queries";
+import { canSaveJob, canUseCandidateArea, type Actor } from "./access";
 
 /*
  * Saved jobs (the heart on a job card). Rows only ever link a user to a
@@ -21,10 +22,11 @@ export async function getSavedJobIds(
   return new Set(rows.map((r) => r.jobId));
 }
 
-// The user's saved jobs that are still open, newest save first.
-export async function listSavedJobs(userId: string, now = new Date()) {
+// The actor's own saved jobs that are still open, newest save first.
+export async function listSavedJobs(actor: Actor, now = new Date()) {
+  if (!actor || !canUseCandidateArea(actor)) return [];
   const rows = await db.jobSaved.findMany({
-    where: { userId, job: live(now) },
+    where: { userId: actor.userId, job: live(now) },
     orderBy: { createdAt: "desc" },
     take: 100,
     select: { job: { select: cardSelect } },
@@ -32,14 +34,19 @@ export async function listSavedJobs(userId: string, now = new Date()) {
   return rows.map((r) => r.job);
 }
 
-export type SaveResult = "saved" | "not-found" | "limit";
+export type SaveResult = "saved" | "not-found" | "limit" | "forbidden";
 
-export async function saveJob(userId: string, jobId: string): Promise<SaveResult> {
+export async function saveJob(
+  actor: Actor,
+  jobId: string,
+): Promise<SaveResult> {
+  if (!actor) return "forbidden";
+  const userId = actor.userId;
   const job = await db.jobPosting.findFirst({
     where: { id: jobId, ...live(new Date()) },
-    select: { id: true },
+    select: { status: true },
   });
-  if (!job) return "not-found";
+  if (!job || !canSaveJob(actor, job)) return "not-found";
   const count = await db.jobSaved.count({ where: { userId } });
   if (count >= MAX_SAVED_JOBS) {
     const existing = await db.jobSaved.findUnique({
@@ -56,6 +63,10 @@ export async function saveJob(userId: string, jobId: string): Promise<SaveResult
   return "saved";
 }
 
-export async function unsaveJob(userId: string, jobId: string): Promise<void> {
-  await db.jobSaved.deleteMany({ where: { userId, jobId } });
+// Removes the actor's own row only: the userId condition is what makes
+// canManageSavedJob true for every row this can touch.
+export async function unsaveJob(actor: Actor, jobId: string): Promise<boolean> {
+  if (!actor || !canUseCandidateArea(actor)) return false;
+  await db.jobSaved.deleteMany({ where: { userId: actor.userId, jobId } });
+  return true;
 }

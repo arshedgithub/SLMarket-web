@@ -1,4 +1,5 @@
 import {
+  gazettesPath,
   governmentPath,
   overseasPath,
   searchPath,
@@ -54,7 +55,7 @@ export const PILLARS: Readonly<Record<PillarId, Pillar>> = {
   gazettes: {
     id: "gazettes",
     labelKey: "pillars.gazettes",
-    href: governmentPath("exams"),
+    href: gazettesPath(),
     icon: "FileBadge",
   },
   walkins: {
@@ -65,7 +66,9 @@ export const PILLARS: Readonly<Record<PillarId, Pillar>> = {
   },
 };
 
-export const PILLAR_LIST: readonly Pillar[] = PILLAR_IDS.map((id) => PILLARS[id]);
+export const PILLAR_LIST: readonly Pillar[] = PILLAR_IDS.map(
+  (id) => PILLARS[id],
+);
 
 // ─── Counts ──────────────────────────────────────────────────────────────────
 

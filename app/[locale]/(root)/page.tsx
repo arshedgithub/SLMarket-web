@@ -25,6 +25,7 @@ import { LatestAds } from "./_components/LatestAds";
 import { DealsSection } from "./_components/DealsSection";
 import { DistrictLinks } from "./_components/DistrictLinks";
 import { SellCta } from "./_components/SellCta";
+import { MarketJobs } from "./_components/MarketJobs";
 import { SafetyTips } from "@/components/safety/SafetyTips";
 
 // Districts offered (busiest first); the section shows 8, own district first.
@@ -47,7 +48,7 @@ export async function generateMetadata({
 }
 
 /*
- * Hero (search and trust) -> categories -> latest ads -> deals -> featured
+ * Hero (search and trust) -> categories -> latest ads -> jobs -> deals -> featured
  * businesses -> districts -> how to sell -> safety. Every number and every
  * offer is from the database; a block with nothing real to show is left
  * out (lib/listings/socialProof.ts sets the thresholds).
@@ -224,6 +225,9 @@ export default async function HomePage({
           clearLabel={t("forYou.clear")}
         />
       </div>
+
+      {/* Jobs from jobs.slmarket.lk (only when the jobs site is on). */}
+      <MarketJobs locale={locale} />
 
       <DealsSection
         priceDropCount={priceDropCount}

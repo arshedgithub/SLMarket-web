@@ -36,7 +36,12 @@ describe("job paths", () => {
 describe("searchPath", () => {
   it("orders keys and drops defaults", () => {
     expect(
-      searchPath({ page: 1, sort: "relevance", location: "colombo", q: "driver" }),
+      searchPath({
+        page: 1,
+        sort: "relevance",
+        location: "colombo",
+        q: "driver",
+      }),
     ).toBe("/search?q=driver&location=colombo");
   });
 
@@ -58,9 +63,9 @@ describe("landing pages", () => {
     expect(landingPath({ district: "Nuwara Eliya" })).toBe(
       "/jobs-in-nuwara-eliya",
     );
-    expect(landingPath({ category: "hotel-restaurant", district: "Kandy" })).toBe(
-      "/hotel-restaurant-jobs-in-kandy",
-    );
+    expect(
+      landingPath({ category: "hotel-restaurant", district: "Kandy" }),
+    ).toBe("/hotel-restaurant-jobs-in-kandy");
   });
 
   it("parses them back", () => {
@@ -112,10 +117,36 @@ describe("returnTo safety", () => {
 
   it("drops an unsafe returnTo from the profile link", () => {
     expect(
-      meProfileCompletePath({ returnTo: "//evil.example", action: "easy-apply" }),
+      meProfileCompletePath({
+        returnTo: "//evil.example",
+        action: "easy-apply",
+      }),
     ).toBe("/me/profile/complete?action=easy-apply");
     expect(meProfileCompletePath({ returnTo: "/job/a-b" })).toBe(
       "/me/profile/complete?returnTo=%2Fjob%2Fa-b",
+    );
+  });
+});
+
+describe("overseas, gazettes and collections paths", () => {
+  it("builds the overseas page with filters", async () => {
+    const { overseasPath } = await import("./routes");
+    expect(overseasPath()).toBe("/overseas");
+    expect(overseasPath({ country: "AE", page: 2 })).toBe(
+      "/overseas?country=AE&page=2",
+    );
+  });
+
+  it("builds the gazettes hub and collections", async () => {
+    const { gazettesPath, collectionPath, GOV_RESERVED_SLUGS } = await import(
+      "./routes"
+    );
+    expect(gazettesPath()).toBe("/government/gazettes");
+    expect(gazettesPath("exam")).toBe("/government/gazettes?type=exam");
+    expect(GOV_RESERVED_SLUGS.has("gazettes")).toBe(true);
+    expect(collectionPath("today")).toBe("/collections/today");
+    expect(collectionPath("today", "whatsapp")).toBe(
+      "/collections/today?src=whatsapp",
     );
   });
 });

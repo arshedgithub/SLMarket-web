@@ -4,6 +4,9 @@ import {
   canEditJob,
   canManageCv,
   canManageGovernment,
+  canManageSavedJob,
+  canSaveJob,
+  canUseCandidateArea,
   canModerateJobs,
   canUpdateApplicationStatus,
   canViewApplicantContact,
@@ -48,17 +51,19 @@ const expectRule = (
 describe("jobs", () => {
   it("anyone sees active, closed and expired jobs", () => {
     for (const s of ["ACTIVE", "CLOSED", "EXPIRED"] as const)
-      expectRule((a) => canViewJob(a, job(s)), [
-        "candidate",
-        "employer",
-        "otherEmployer",
-        "admin",
-        "anonymous",
-      ]);
+      expectRule(
+        (a) => canViewJob(a, job(s)),
+        ["candidate", "employer", "otherEmployer", "admin", "anonymous"],
+      );
   });
 
   it("drafts, pending, rejected and suspended: employer and admin only", () => {
-    for (const s of ["DRAFT", "PENDING_REVIEW", "REJECTED", "SUSPENDED"] as const)
+    for (const s of [
+      "DRAFT",
+      "PENDING_REVIEW",
+      "REJECTED",
+      "SUSPENDED",
+    ] as const)
       expectRule((a) => canViewJob(a, job(s)), ["employer", "admin"]);
   });
 
@@ -72,11 +77,10 @@ describe("jobs", () => {
   });
 
   it("apply: signed in, not the employer, active jobs only", () => {
-    expectRule((a) => canApplyToJob(a, job()), [
-      "candidate",
-      "otherEmployer",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canApplyToJob(a, job()),
+      ["candidate", "otherEmployer", "admin"],
+    );
     expectRule((a) => canApplyToJob(a, job("CLOSED")), []);
   });
 
@@ -88,26 +92,25 @@ describe("jobs", () => {
 
 describe("applications", () => {
   it("view: the candidate, the employer who received it, admin", () => {
-    expectRule((a) => canViewApplication(a, application()), [
-      "candidate",
-      "employer",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canViewApplication(a, application()),
+      ["candidate", "employer", "admin"],
+    );
   });
 
   it("contact details: receiving employer and admin, never once anonymised", () => {
-    expectRule((a) => canViewApplicantContact(a, application()), [
-      "employer",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canViewApplicantContact(a, application()),
+      ["employer", "admin"],
+    );
     expectRule((a) => canViewApplicantContact(a, application(true)), []);
   });
 
   it("status changes by the employer; withdrawal by the candidate", () => {
-    expectRule((a) => canUpdateApplicationStatus(a, application()), [
-      "employer",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canUpdateApplicationStatus(a, application()),
+      ["employer", "admin"],
+    );
     expectRule((a) => canWithdrawApplication(a, application()), ["candidate"]);
   });
 });
@@ -116,11 +119,10 @@ describe("CVs", () => {
   const cv = { ownerUserId: "u-candidate", status: "READY" as const };
 
   it("owner, admin, and an employer who received an application with it", () => {
-    expectRule((a) => canViewCv(a, cv, [application()]), [
-      "candidate",
-      "employer",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canViewCv(a, cv, [application()]),
+      ["candidate", "employer", "admin"],
+    );
   });
 
   it("no application means no employer access", () => {
@@ -128,10 +130,10 @@ describe("CVs", () => {
   });
 
   it("an anonymised application no longer grants access", () => {
-    expectRule((a) => canViewCv(a, cv, [application(true)]), [
-      "candidate",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canViewCv(a, cv, [application(true)]),
+      ["candidate", "admin"],
+    );
   });
 
   it("an application by someone else does not unlock this CV", () => {
@@ -161,10 +163,10 @@ describe("candidate profiles", () => {
   });
 
   it("PRIVATE: self and admin", () => {
-    expectRule((a) => canViewCandidateProfile(a, profile("PRIVATE"), ctxFor(a)), [
-      "candidate",
-      "admin",
-    ]);
+    expectRule(
+      (a) => canViewCandidateProfile(a, profile("PRIVATE"), ctxFor(a)),
+      ["candidate", "admin"],
+    );
   });
 
   it("APPLIED_ONLY: plus employers the candidate applied to", () => {
@@ -178,6 +180,33 @@ describe("candidate profiles", () => {
     expectRule(
       (a) => canViewCandidateProfile(a, profile("EMPLOYERS"), ctxFor(a)),
       ["candidate", "employer", "otherEmployer", "admin"],
+    );
+  });
+});
+
+describe("candidate area", () => {
+  it("is open to any signed-in user, never anonymous", () => {
+    expectRule(canUseCandidateArea, [
+      "candidate",
+      "employer",
+      "otherEmployer",
+      "admin",
+    ]);
+  });
+
+  it("saves only open jobs, signed in", () => {
+    expectRule(
+      (a) => canSaveJob(a, job("ACTIVE")),
+      ["candidate", "employer", "otherEmployer", "admin"],
+    );
+    for (const status of ["DRAFT", "CLOSED", "EXPIRED", "SUSPENDED"] as const)
+      expectRule((a) => canSaveJob(a, job(status)), []);
+  });
+
+  it("lets only the owner manage a saved job, not even admins", () => {
+    expectRule(
+      (a) => canManageSavedJob(a, { userId: "u-candidate" }),
+      ["candidate"],
     );
   });
 });

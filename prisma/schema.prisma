@@ -937,6 +937,8 @@ enum JobApplyMethod {
   EASY_APPLY // the saved candidate profile (+ default CV)
   CV_APPLY // a chosen or newly uploaded CV, optional cover note
   EXTERNAL // the employer's own https site
+  WHATSAPP // a WhatsApp chat with the employer (applyWhatsapp); no account needed
+  EMAIL // an email to the employer (applyEmail); no account needed
 }
 
 enum JobStatus {
@@ -1012,8 +1014,9 @@ model JobPosting {
   latitude          Float?
   longitude         Float?
   showExactLocation Boolean             @default(false)
-  salaryMin         Int? // rupees
+  salaryMin         Int? // in salaryCurrency (rupees for LKR)
   salaryMax         Int?
+  salaryCurrency    String              @default("LKR") // ISO 4217
   salaryPeriod      JobSalaryPeriod     @default(MONTH)
   salaryVisible     Boolean             @default(true)
   experienceLevel   JobExperienceLevel  @default(NONE)
@@ -1025,12 +1028,20 @@ model JobPosting {
   applyMethods      JobApplyMethod[]
   externalUrl       String? // https only
   externalDomain    String? // host of externalUrl, shown and filterable
+  // Direct-contact apply. Never selected by public queries: the browser only
+  // gets them through /api/jobs/apply (a redirect), so they are not in any
+  // page's HTML.
+  applyWhatsapp     String? // 94XXXXXXXXX
+  applyEmail        String?
   isWalkIn          Boolean             @default(false)
   walkInAt          DateTime?
   walkInLocation    String?
   isUrgent          Boolean             @default(false)
   isForeignEmployment Boolean           @default(false)
   agencyLicenseNo   String?
+  // Overseas jobs only (required there, lib/jobs/postingSchema.ts)
+  destinationCountry String? // ISO 3166-1 alpha-2, e.g. "AE"
+  destinationCity    String?
   closingDate       DateTime?
   status            JobStatus           @default(DRAFT)
   rejectionReason   String?
@@ -1060,6 +1071,7 @@ model JobPosting {
   @@index([postedById])
   @@index([searchVector], type: Gin)
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "job_postings_title_trgm_idx")
+  @@index([isForeignEmployment, destinationCountry])
   @@map("job_postings")
 }
 

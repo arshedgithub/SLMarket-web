@@ -1,18 +1,27 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getViewer } from "@/lib/jobs/viewer";
+import { getActor, getViewer } from "@/lib/jobs/viewer";
+import { canUseCandidateArea } from "@/lib/jobs/access";
 import { searchPath } from "@/lib/jobs/routes";
 import { signInHref } from "@/components/jobs/signIn";
 
-// The signed-in user, or a redirect to sign in that comes back to `path`.
+// The signed-in user (checked with lib/jobs/access.ts), or a redirect to
+// sign in that comes back to `path`.
 export async function requireViewer(locale: string, path: string) {
-  const viewer = await getViewer();
-  if (!viewer) redirect(signInHref(locale, path));
-  return viewer;
+  const [viewer, actor] = await Promise.all([getViewer(), getActor()]);
+  if (!viewer || !actor || !canUseCandidateArea(actor))
+    redirect(signInHref(locale, path));
+  return { ...viewer, actor };
 }
 
-export function MePage({ title, children }: { title: string; children: React.ReactNode }) {
+export function MePage({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="jobs-h1">{title}</h1>

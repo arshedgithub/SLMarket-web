@@ -37,22 +37,23 @@
     "sites": "SLMarket sites"
   },
   "hero": {
-    "title": "Find your next job in Sri Lanka",
-    "subtitle": "Jobs from verified employers, government vacancies and walk-in interviews, all in one place.",
-    "whatLabel": "Job title, skill or company",
-    "whatPlaceholder": "e.g. driver, accountant, sales",
-    "whereLabel": "District",
-    "anywhere": "All of Sri Lanka",
-    "search": "Search jobs",
-    "popular": "Popular:"
+    "title": "Find your next job",
+    "subtitle": "Private jobs, government vacancies, licensed overseas jobs and official gazettes, in one place.",
+    "whatLabel": "What job",
+    "whatPlaceholder": "Job title, skill, company or gazette",
+    "whereLabel": "Location",
+    "anywhere": "All Sri Lanka",
+    "overseas": "Overseas",
+    "districts": "Districts",
+    "search": "Search"
   },
   "home": {
-    "browse": "Browse by type",
+    "browse": "Browse by category",
     "latest": "Latest jobs",
-    "seeAll": "See all jobs",
-    "walkIns": "Walk-in interviews",
+    "seeAll": "See all",
+    "walkIns": "Walk-in interviews this week",
     "walkInsSub": "Turn up on the day. Bring your documents.",
-    "government": "Government vacancies",
+    "government": "Government",
     "governmentSub": "From the official gazette. Always verify details on the official gazette.",
     "examDeadlines": "Upcoming exam deadlines",
     "viewGovernment": "All government notices",
@@ -60,12 +61,38 @@
     "openJobs": "{count, plural, one {# open job} other {# open jobs}}",
     "emptyTitle": "New jobs are on the way",
     "emptyBody": "Employers are posting their first vacancies. Follow us on WhatsApp to hear the moment they go live.",
-    "whatsappTitle": "Get new jobs on WhatsApp",
-    "whatsappBody": "Follow the SLMarket channel for fresh vacancies and walk-in dates.",
-    "whatsappCta": "Follow on WhatsApp",
-    "hiringTitle": "Hiring? Reach job seekers across Sri Lanka",
-    "hiringBody": "Post a job, receive applications in one inbox and shortlist in a tap.",
-    "hiringCta": "Post a job"
+    "whatsappTitle": "Follow SLMarket Jobs on WhatsApp",
+    "whatsappBody": "New jobs and walk-in dates on your phone.",
+    "whatsappCta": "Join channel",
+    "hiringTitle": "Hiring? Post a job in 3 minutes. Free.",
+    "hiringBody": "Reach job seekers across Sri Lanka and get applications in one inbox.",
+    "hiringCta": "Post a job",
+    "forYou": "Jobs for you",
+    "seeAllJobs": "See all jobs",
+    "viewAll": "View all",
+    "govVacancies": "Vacancies",
+    "govGazettes": "Gazettes",
+    "govResults": "Results",
+    "officialLinked": "Official gazette linked on every notice",
+    "overseas": "Overseas",
+    "overseasSub": "Licensed agencies only",
+    "browseTabs": "Browse jobs",
+    "tabLatest": "Latest",
+    "tabGovernment": "Government",
+    "tabOverseas": "Overseas",
+    "tabGazettes": "Gazettes",
+    "examCloses": "Applications close {date}",
+    "examOn": "Exam: {date}",
+    "allCategories": "All categories",
+    "alertTitle": "Get new jobs by email",
+    "alertBody": "Be the first to hear about new jobs that match you.",
+    "alertCta": "Create job alert",
+    "walkInAt": "{time}",
+    "nearMe": "Use my location",
+    "nearMeHint": "Used only to show how far each job is, rounded to about 1 km. Never saved to your account.",
+    "nearMeOn": "Showing distance from your location",
+    "nearMeOff": "Stop using my location",
+    "nearMeFailed": "Could not get your location. Choose a district instead."
   },
   "card": {
     "privateEmployer": "Private employer",
@@ -94,7 +121,9 @@
     "vacancies": "{count, plural, one {# vacancy} other {# vacancies}}",
     "islandWide": "Island-wide",
     "verifiedItem": "Checked against the official source",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "distance": "{km} away",
+    "salaryLabel": "Salary: {salary}"
   },
   "types": {
     "FULL_TIME": "Full time",
@@ -121,7 +150,9 @@
     "HOUR": "hour",
     "DAY": "day",
     "MONTH": "month",
-    "YEAR": "year"
+    "YEAR": "year",
+    "to": "to",
+    "per": "per"
   },
   "tiles": {
     "partTime": "Part time",
@@ -216,14 +247,25 @@
     "external": "Apply on company website",
     "externalNote": "You will leave SLMarket Jobs for {domain}.",
     "moreOptions": "More options",
-    "signInToApply": "Sign in to apply. It takes under a minute.",
     "closedNotice": "This job has closed and is no longer taking applications.",
     "similar": "Similar jobs",
     "safety": "Never pay to get a job. Report any employer who asks for money.",
     "aboutEmployer": "About the employer",
     "viewEmployer": "View employer",
-    "applyingSoon": "Applying through SLMarket Jobs opens soon.",
-    "employerJobs": "{count, plural, one {# open job} other {# open jobs}}"
+    "employerJobs": "{count, plural, one {# open job} other {# open jobs}}",
+    "signInApply": "Sign in to apply",
+    "orContactDirectly": "Or contact the employer directly",
+    "noAccountNeeded": "No account needed to contact the employer.",
+    "profileNudge": {
+      "title": "Stand out with a free profile",
+      "save": "Save jobs and come back to them anytime",
+      "alerts": "Get new jobs by email, matched to you",
+      "details": "Have your details ready for every application",
+      "cta": "Create free profile"
+    },
+    "applyOnWhatsapp": "Apply on WhatsApp",
+    "applyByEmail": "Apply by email",
+    "noApplyOnline": "Save this job to find it again later."
   },
   "gov": {
     "title": "Government jobs and gazettes",
@@ -243,7 +285,18 @@
     "examDate": "Exam date",
     "published": "Published",
     "emptyTitle": "Nothing listed here yet",
-    "emptyBody": "New gazette items are added as soon as they are published."
+    "emptyBody": "New gazette items are added as soon as they are published.",
+    "type": {
+      "vacancy": "Vacancy",
+      "exam": "Exam",
+      "result": "Result",
+      "notice": "Notice"
+    },
+    "gazettesTitle": "Exam, result and notice gazettes",
+    "gazettesSubtitle": "Exam notices, selection results and government notices, each linked to the official gazette.",
+    "allTypes": "All",
+    "typeFilter": "Gazette type",
+    "publishedOn": "Published {date}"
   },
   "companies": {
     "title": "Companies hiring on SLMarket Jobs",
@@ -269,7 +322,13 @@
     "employers": "Employers",
     "slmarket": "SLMarket",
     "safety": "Job safety tips",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "about": "About SLMarket",
+    "help": "Help",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "follow": "Follow SLMarket"
   },
   "pillars": {
     "label": "Job types",
@@ -278,15 +337,30 @@
     "overseas": "Overseas",
     "gazettes": "Gazettes",
     "walkins": "Walk-ins this week",
-    "total": "{count, number}",
+    "total": "{count}",
     "newToday": "{count, number} new today",
-    "licensedOnly": "Licensed agencies only"
+    "licensedOnly": "Licensed agencies only",
+    "open": "{count} open",
+    "short": {
+      "private": "Private jobs",
+      "government": "Government",
+      "overseas": "Overseas",
+      "gazettes": "Gazettes",
+      "walkins": "Walk-ins"
+    },
+    "hint": {
+      "private": "Companies hiring now",
+      "government": "Vacancies and exams",
+      "overseas": "Licensed agencies only",
+      "gazettes": "Official notices",
+      "walkins": "Interviews this week"
+    }
   },
   "experienceShort": {
     "NONE": "No experience",
     "UNDER_1_YEAR": "Under 1 yr",
-    "ONE_TO_3_YEARS": "1 to 3 yrs",
-    "THREE_TO_5_YEARS": "3 to 5 yrs",
+    "ONE_TO_3_YEARS": "1–3 yrs",
+    "THREE_TO_5_YEARS": "3–5 yrs",
     "FIVE_PLUS_YEARS": "5+ yrs"
   },
   "me": {
@@ -299,5 +373,45 @@
     "alertsTitle": "Job alerts",
     "alertsEmpty": "Job alerts are on the way. Soon you can get new jobs that match your search by email.",
     "browseJobs": "Browse jobs"
+  },
+  "overseas": {
+    "title": "Overseas jobs",
+    "intro": "Jobs abroad from recruitment agencies that give their foreign employment licence number. Salaries are shown in the currency you will be paid in.",
+    "licensedTitle": "Licensed agencies only",
+    "licensedBody": "Every overseas job here must include the agency's foreign employment licence number, shown on the job page.",
+    "howLink": "How we check agencies",
+    "howTitle": "How we check agencies",
+    "howSteps": [
+      "The agency enters its foreign employment licence number when it posts the job.",
+      "Our team reviews every overseas job before it goes live.",
+      "Before you pay anything or hand over your passport, confirm the licence with the Sri Lanka Bureau of Foreign Employment (SLBFE)."
+    ],
+    "country": "Country",
+    "anyCountry": "Any country",
+    "keyword": "Job title or skill",
+    "results": "{count, plural, =0 {No overseas jobs found} one {# overseas job} other {# overseas jobs}}",
+    "emptyTitle": "No overseas jobs match",
+    "emptyBody": "Try another country or fewer filters."
+  },
+  "collections": {
+    "today": {
+      "title": "New jobs today",
+      "intro": "Every job posted today, newest first."
+    },
+    "walk-ins-this-week": {
+      "title": "Walk-in interviews this week",
+      "intro": "Turn up on the day with your documents. Check the time and place on each job."
+    },
+    "overseas-licensed": {
+      "title": "Overseas jobs from licensed agencies",
+      "intro": "Jobs abroad from agencies that give their foreign employment licence number."
+    },
+    "government-closing-this-week": {
+      "title": "Government vacancies closing this week",
+      "intro": "Apply before the closing date. Each notice links to the official gazette."
+    },
+    "emptyTitle": "Nothing here right now",
+    "emptyBody": "This list changes every day. Have a look at all jobs in the meantime.",
+    "seeAll": "See all jobs"
   }
 }
