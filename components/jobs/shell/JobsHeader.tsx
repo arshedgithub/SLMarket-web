@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { EcosystemData } from "@/lib/site/ecosystem";
-import { employersPath, searchPath } from "@/lib/jobs/routes";
+import { employerNewJobPath, searchPath } from "@/lib/jobs/routes";
 import { AppSwitcher } from "@/components/ecosystem/AppSwitcher";
 import { signInHref } from "../signIn";
 import { AccountMenu } from "./AccountMenu";
@@ -22,7 +22,8 @@ import { useJobsNav } from "./navItems";
  * "/" focuses the search on desktop unless the user is typing somewhere.
  */
 
-const TYPING = "input, textarea, select, [contenteditable=''], [contenteditable='true']";
+const TYPING =
+  "input, textarea, select, [contenteditable=''], [contenteditable='true']";
 
 function isShown(el: HTMLElement) {
   const r = el.getBoundingClientRect();
@@ -88,7 +89,9 @@ export function JobsHeader({
     pathname === prefix || pathname.startsWith(`${prefix}/`);
   const navLink = (href: string) =>
     `inline-flex h-10 items-center rounded-[10px] px-3 text-sm font-semibold transition-colors hover:bg-jobs-primary-soft hover:text-jobs-primary ${
-      under(href.split("?")[0]) && !href.includes("?") ? "text-jobs-primary" : "text-jobs-text"
+      under(href.split("?")[0]) && !href.includes("?")
+        ? "text-jobs-primary"
+        : "text-jobs-text"
     }`;
 
   return (
@@ -100,7 +103,10 @@ export function JobsHeader({
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6">
         <div className="shrink-0">{logo}</div>
 
-        <nav aria-label={t("mainNav")} className="ml-4 hidden items-center gap-0.5 lg:flex">
+        <nav
+          aria-label={t("mainNav")}
+          className="ml-4 hidden items-center gap-0.5 lg:flex"
+        >
           <NavMenu
             label={t("jobs")}
             items={nav.categories}
@@ -117,7 +123,10 @@ export function JobsHeader({
           <Link href={nav.overseas.href} className={navLink(nav.overseas.href)}>
             {nav.overseas.label}
           </Link>
-          <Link href={nav.companies.href} className={navLink(nav.companies.href)}>
+          <Link
+            href={nav.companies.href}
+            className={navLink(nav.companies.href)}
+          >
             {nav.companies.label}
           </Link>
         </nav>
@@ -181,7 +190,7 @@ export function JobsHeader({
               </Link>
             )}
             <Link
-              href={employersPath()}
+              href={employerNewJobPath()}
               className="inline-flex h-10 items-center rounded-[10px] bg-jobs-primary px-4 text-sm font-semibold text-jobs-primary-text transition-colors hover:bg-jobs-primary-hover"
             >
               {t("postJob")}

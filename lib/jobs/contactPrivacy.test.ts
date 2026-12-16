@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 // The employer's WhatsApp number and apply email reach the public browser
 // only through the /api/jobs/apply redirect. This fails if any other code
 // selects or reads them. Admin-only files that edit curated listings are
-// the one exception (behind the ADMIN role).
+// and the employer's own post/edit form (behind canEditJob) are the only
+// exceptions.
 const ALLOWED = new Set([
   "lib/jobs/queries.ts", // getDirectApplyContact only (checked below)
   "lib/jobs/postingSchema.ts",
@@ -15,6 +16,10 @@ const ALLOWED = new Set([
   "lib/jobs/curatedSchema.ts",
   "components/admin/jobs/CuratedForm.tsx",
   "app/[locale]/admin/jobs/curated/[id]/page.tsx",
+  // The job's own employer editing their job (canEditJob).
+  "lib/jobs/posting.ts",
+  "components/jobs/post/value.ts",
+  "components/jobs/post/PostJobForm.tsx",
 ]);
 
 function files(dir: string): string[] {

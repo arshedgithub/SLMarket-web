@@ -8,7 +8,7 @@ import {
   governmentPath,
   overseasPath,
   searchPath,
-  employersPath,
+  employerNewJobPath,
 } from "@/lib/jobs/routes";
 import { SITE_LABEL } from "@/components/ecosystem/siteIcons";
 import { JobsLogo } from "./JobsLogo";
@@ -41,7 +41,7 @@ export async function JobsFooter({ locale }: { locale: string }) {
     { href: governmentPath(), label: t("nav.government") },
     { href: gazettesPath(), label: t("pillars.gazettes") },
     { href: overseasPath(), label: t("nav.overseas") },
-    { href: employersPath(), label: t("nav.postJob") },
+    { href: employerNewJobPath(), label: t("nav.postJob") },
   ];
 
   return (

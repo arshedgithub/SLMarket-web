@@ -7,7 +7,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { signOut } from "next-auth/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import type { EcosystemData } from "@/lib/site/ecosystem";
-import { employersPath } from "@/lib/jobs/routes";
+import { employerNewJobPath } from "@/lib/jobs/routes";
 import { SiteRows } from "@/components/ecosystem/SiteRows";
 import { signInHref } from "../signIn";
 import { useJobsNav } from "./navItems";
@@ -38,7 +38,12 @@ export function MobileMenu({
 
   const row =
     "flex min-h-12 items-center rounded-[10px] px-3 text-base font-medium text-jobs-text hover:bg-jobs-primary-soft";
-  const sections = [nav.allJobs, nav.allGovernment, nav.overseas, nav.companies];
+  const sections = [
+    nav.allJobs,
+    nav.allGovernment,
+    nav.overseas,
+    nav.companies,
+  ];
 
   return (
     <>
@@ -53,7 +58,9 @@ export function MobileMenu({
       >
         {user ? (
           <span className="flex size-8 items-center justify-center rounded-full bg-jobs-primary-soft text-sm font-bold text-jobs-primary ring-1 ring-jobs-primary-border">
-            <span aria-hidden>{user.name.trim().charAt(0).toUpperCase() || "?"}</span>
+            <span aria-hidden>
+              {user.name.trim().charAt(0).toUpperCase() || "?"}
+            </span>
           </span>
         ) : (
           <UserRound aria-hidden className="size-5" />
@@ -110,7 +117,12 @@ export function MobileMenu({
               {user ? (
                 <>
                   {nav.account.map((l) => (
-                    <Link key={l.href} href={l.href} onClick={close} className={row}>
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      onClick={close}
+                      className={row}
+                    >
                       {l.label}
                     </Link>
                   ))}
@@ -119,19 +131,25 @@ export function MobileMenu({
                   </Link>
                   <button
                     type="button"
-                    onClick={() => signOut({ redirectTo: window.location.pathname })}
+                    onClick={() =>
+                      signOut({ redirectTo: window.location.pathname })
+                    }
                     className={`${row} text-left`}
                   >
                     {t("signOut")}
                   </button>
                 </>
               ) : (
-                <Link href={signInHref(locale, pathname)} onClick={close} className={row}>
+                <Link
+                  href={signInHref(locale, pathname)}
+                  onClick={close}
+                  className={row}
+                >
                   {t("signIn")}
                 </Link>
               )}
               <Link
-                href={employersPath()}
+                href={employerNewJobPath()}
                 onClick={close}
                 className="mt-3 inline-flex min-h-12 items-center justify-center rounded-[10px] bg-jobs-primary px-4 text-base font-semibold text-jobs-primary-text hover:bg-jobs-primary-hover"
               >

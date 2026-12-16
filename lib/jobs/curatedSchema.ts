@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DISTRICT_CENTRES } from "@/lib/business/directory/geo";
 import { isJobCategory } from "./taxonomy";
+import { containsPhoneNumber } from "./postingSchema";
 
 /*
  * Rules for curated listings: jobs the SLMarket Jobs team finds on a public
@@ -82,9 +83,7 @@ const lines = z
   .transform((a) => a.filter(Boolean));
 
 // Phone numbers are never stored on a curated listing, not even in the text.
-const PHONE =
-  /(?:\+?94|0)\s*7\d(?:[\s-]?\d){7}|\b0\d{2}[\s-]?\d{3}[\s-]?\d{4}\b/;
-const noPhone = (v: string) => !PHONE.test(v);
+const noPhone = (v: string) => !containsPhoneNumber(v);
 
 export const curatedJobSchema = z
   .object({

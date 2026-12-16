@@ -116,3 +116,30 @@ It closes curated listings past their closing date, then sends a HEAD request to
 at most 40 source links, one every 1.5 seconds. 404, 410 or an unknown host
 flags the link (listed first in the admin list); 403, 405, 429 and 5xx prove
 nothing and are left alone.
+
+## Employers posting jobs
+
+- **Post a job** (`/employer/jobs/new`, sign-in) is a six-step form
+  (`components/jobs/post/`): job, where, pay, details, how to apply, review.
+  Everything is checked again on the server by `parseJobPosting`
+  (`lib/jobs/postingSchema.ts`), and problems are shown on the step they belong to.
+- A job can be posted under one of the poster's business profiles, or as a
+  person. Text that contains a phone number is rejected; WhatsApp and email go in
+  their own fields and are only reached through the apply redirect.
+- Closing date: 30 days by default, at most 60 days ahead. A walk-in date must be
+  before closing.
+- **Who goes live straight away:** jobs from a verified, active business profile.
+  Jobs from anyone else, and every overseas job, wait in **/admin/jobs/moderation**.
+  Editing a live job sends it back to review under the same rule. Editing a
+  rejected job resubmits it.
+- **My jobs** (`/employer/jobs`): status, rejection reason, views, saves and apply
+  clicks; edit, close, and repost (a closed or expired job reopens as the same
+  listing with a fresh 30-day closing date).
+- **Limits** (`lib/billing/entitlements.ts`): from the business's active plan
+  (`limits.jobPostsPerDay`, `limits.activeJobs`), else the free plan, else
+  5 posts a day and 20 open jobs. The API also rate-limits each user.
+- **Moderation:** approve, reject (reason shown to the employer), take down a live
+  job (reason required), restore. Each action is in the audit log and notifies the
+  poster.
+- **Expiry:** the existing `GET /api/cron/expire` also marks open jobs past their
+  closing date as expired (`expiredJobs` in its response). No new cron entry.

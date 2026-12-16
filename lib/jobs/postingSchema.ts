@@ -187,3 +187,211 @@ export function directApplyTarget(
   }
   return null;
 }
+
+// ─── Phone numbers in free text ──────────────────────────────────────────────
+
+// Sri Lankan mobiles (07X..., +94 7X...) and landlines (0XX XXX XXXX).
+// Phone numbers are never shown publicly: employers offer WhatsApp as an
+// apply method instead (it goes through a redirect).
+const PHONE =
+  /(?:\+?94|0)\s*7\d(?:[\s-]?\d){7}|\b0\d{2}[\s-]?\d{3}[\s-]?\d{4}\b|\+?94\s*\d{2}\s*\d{3}\s*\d{4}/;
+export const containsPhoneNumber = (v: string) => PHONE.test(v);
+
+// ─── The whole employer posting ──────────────────────────────────────────────
+
+export const DEFAULT_OPEN_DAYS = 30;
+export const MAX_OPEN_DAYS = 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const EMPLOYMENT = [
+  "FULL_TIME",
+  "PART_TIME",
+  "CONTRACT",
+  "INTERNSHIP",
+  "TEMPORARY",
+] as const;
+const WORK_MODES = ["ONSITE", "HYBRID", "REMOTE"] as const;
+const PERIODS = ["HOUR", "DAY", "MONTH", "YEAR"] as const;
+const EXPERIENCE = [
+  "NONE",
+  "UNDER_1_YEAR",
+  "ONE_TO_3_YEARS",
+  "THREE_TO_5_YEARS",
+  "FIVE_PLUS_YEARS",
+] as const;
+
+const noPhoneText = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min)
+    .max(max)
+    .refine(
+      (v) => !containsPhoneNumber(v),
+      "Remove phone numbers. Add WhatsApp as a way to apply instead.",
+    );
+const optionalClean = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine((v) => !containsPhoneNumber(v), "Remove phone numbers.")
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null));
+const textList = (maxItems: number, maxLen: number) =>
+  z
+    .array(
+      z
+        .string()
+        .trim()
+        .max(maxLen)
+        .refine((v) => !containsPhoneNumber(v), "Remove phone numbers."),
+    )
+    .max(maxItems)
+    .default([])
+    .transform((a) => a.filter(Boolean));
+
+// The fields that are not overseas, salary-currency or apply rules (those
+// are jobLocationSalarySchema and jobApplySchema above).
+export const jobBasicsSchema = z.object({
+  title: noPhoneText(3, 120),
+  category: z.string().min(1, "Choose a category."),
+  employmentType: z.enum(EMPLOYMENT),
+  workMode: z.enum(WORK_MODES).default("ONSITE"),
+  experienceLevel: z.enum(EXPERIENCE).default("NONE"),
+  vacancies: z.number().int().min(1).max(500).default(1),
+  education: optionalClean(120),
+  shiftDetails: optionalClean(120),
+  district: z.string().min(1, "Choose a district."),
+  city: optionalClean(80),
+  salaryPeriod: z.enum(PERIODS).default("MONTH"),
+  salaryVisible: z.boolean().default(true),
+  benefits: z.array(z.string()).max(10).default([]),
+  description: noPhoneText(80, 5000),
+  responsibilities: textList(15, 200),
+  requirements: textList(15, 200),
+  skills: textList(15, 40),
+  closingDate: z.coerce.date().optional().nullable(),
+  isWalkIn: z.boolean().default(false),
+  walkInAt: z.coerce.date().optional().nullable(),
+  walkInLocation: optionalClean(160),
+  isUrgent: z.boolean().default(false),
+});
+
+export type PostingIssue = { path: string; message: string };
+export type JobPostingFields = z.output<typeof jobBasicsSchema> &
+  z.output<typeof jobLocationSalarySchema> &
+  JobApplyFields & { closingDate: Date };
+
+/*
+ * Validates a whole posting from the form or the API and returns the
+ * cleaned fields, or every problem at once (field path + message).
+ *   - categories, districts and benefits are checked against the lists
+ *     passed in (taxonomy and geo live outside this pure module)
+ *   - closing date: optional, defaults to 30 days; never more than 60 days
+ *     ahead, never in the past
+ *   - walk-ins need a date (before the closing date) and a place
+ *   - Easy apply / Apply with CV only while in-app apply is on
+ */
+export function parseJobPosting(
+  input: unknown,
+  ctx: {
+    now?: Date;
+    inAppApply: boolean;
+    isCategory: (id: string) => boolean;
+    isDistrict: (name: string) => boolean;
+    isBenefit: (id: string) => boolean;
+  },
+):
+  | { ok: true; data: JobPostingFields }
+  | { ok: false; issues: PostingIssue[] } {
+  const now = ctx.now ?? new Date();
+  const issues: PostingIssue[] = [];
+  const collect = (r: { success: boolean; error?: z.ZodError }) => {
+    if (!r.success)
+      for (const i of r.error!.issues)
+        issues.push({
+          path: i.path.map(String).join(".") || "form",
+          message: i.message,
+        });
+  };
+  const basics = jobBasicsSchema.safeParse(input);
+  const location = jobLocationSalarySchema.safeParse(input);
+  const apply = jobApplySchema.safeParse(input);
+  collect(basics);
+  collect(location);
+  collect(apply);
+
+  if (basics.success) {
+    const b = basics.data;
+    if (!ctx.isCategory(b.category))
+      issues.push({ path: "category", message: "Choose a category." });
+    if (!ctx.isDistrict(b.district))
+      issues.push({ path: "district", message: "Choose a district." });
+    if (b.benefits.some((x) => !ctx.isBenefit(x)))
+      issues.push({ path: "benefits", message: "Unknown benefit." });
+    if (b.closingDate) {
+      if (b.closingDate.getTime() <= now.getTime())
+        issues.push({
+          path: "closingDate",
+          message: "The closing date must be in the future.",
+        });
+      if (b.closingDate.getTime() > now.getTime() + MAX_OPEN_DAYS * DAY_MS)
+        issues.push({
+          path: "closingDate",
+          message: `A job can stay open for up to ${MAX_OPEN_DAYS} days.`,
+        });
+    }
+    if (b.isWalkIn) {
+      if (!b.walkInAt)
+        issues.push({
+          path: "walkInAt",
+          message: "Give the walk-in date and time.",
+        });
+      else if (b.walkInAt.getTime() <= now.getTime())
+        issues.push({
+          path: "walkInAt",
+          message: "The walk-in date must be in the future.",
+        });
+      else if (b.closingDate && b.walkInAt.getTime() > b.closingDate.getTime())
+        issues.push({
+          path: "walkInAt",
+          message: "The walk-in must be before the closing date.",
+        });
+      if (!b.walkInLocation)
+        issues.push({
+          path: "walkInLocation",
+          message: "Say where the walk-in is.",
+        });
+    }
+  }
+  if (
+    apply.success &&
+    !ctx.inAppApply &&
+    apply.data.applyMethods.some((m) => m === "EASY_APPLY" || m === "CV_APPLY")
+  )
+    issues.push({
+      path: "applyMethods",
+      message: "Choose WhatsApp, email or your website for now.",
+    });
+
+  if (issues.length || !basics.success || !location.success || !apply.success)
+    return { ok: false, issues };
+  const b = basics.data;
+  return {
+    ok: true,
+    data: {
+      ...b,
+      ...location.data,
+      ...apply.data,
+      closingDate:
+        b.closingDate ?? new Date(now.getTime() + DEFAULT_OPEN_DAYS * DAY_MS),
+      walkInAt: b.isWalkIn ? b.walkInAt : null,
+      walkInLocation: b.isWalkIn ? b.walkInLocation : null,
+      salaryVisible:
+        b.salaryVisible &&
+        !!(location.data.salaryMin || location.data.salaryMax),
+    },
+  };
+}

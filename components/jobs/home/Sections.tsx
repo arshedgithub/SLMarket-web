@@ -19,7 +19,7 @@ import { getHiringEmployers } from "@/lib/jobs/queries";
 import { JOB_CATEGORIES } from "@/lib/jobs/taxonomy";
 import {
   companiesPath,
-  employersPath,
+  employerNewJobPath,
   gazettesPath,
   govItemPath,
   jobPath,
@@ -350,7 +350,7 @@ export async function HomeBanners() {
           <p className="jobs-small text-white/85">{t("hiringBody")}</p>
         </div>
         <Link
-          href={employersPath()}
+          href={employerNewJobPath()}
           className={`${cta} bg-white text-[#0b2545] hover:bg-white/90`}
         >
           {t("hiringCta")}

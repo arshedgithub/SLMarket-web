@@ -1,12 +1,22 @@
 import Link from "next/link";
 import { openRequestCounts } from "@/lib/jobs/curated";
+import { pendingModerationCount } from "@/lib/jobs/posting";
 
 export const metadata = { title: "Admin · Jobs" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminJobsPage() {
-  const c = await openRequestCounts();
+  const [c, pending] = await Promise.all([
+    openRequestCounts(),
+    pendingModerationCount(),
+  ]);
   const cards = [
+    {
+      href: "/admin/jobs/moderation",
+      title: "Moderation",
+      text: "Employer jobs waiting for a check, and take-downs.",
+      badge: pending ? `${pending} waiting` : null,
+    },
     {
       href: "/admin/jobs/curated",
       title: "Curated listings",
@@ -31,7 +41,7 @@ export default async function AdminJobsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-gray-900">Jobs</h1>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((k) => (
           <Link
             key={k.href}
