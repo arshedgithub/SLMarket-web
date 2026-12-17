@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { jobsEnabled } from "@/lib/flags";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import slugify from "@/lib/utils/slugify";
@@ -26,11 +27,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: "Invalid request." }, { status: 400 });
   }
 
-  const parsed = parseAdPayload(body);
+  const parsed = parseAdPayload(body, { jobsSiteOn: jobsEnabled() });
   if (!parsed.ok) {
     return NextResponse.json(
       {
-        message: "Please check the highlighted fields.",
+        // The first problem, in words the seller can act on.
+        message:
+          Object.values(parsed.errors)[0] ??
+          "Please check the highlighted fields.",
         fieldErrors: parsed.errors,
       },
       { status: 400 },

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import { categories } from "@/config/const/navLinks";
+import { categories, isCategoryOpen } from "@/config/const/navLinks";
+import { checkAttributes } from "@/config/const/listingFields";
 import { getImageLimits } from "@/components/post-ad/types";
 
 /*
@@ -80,8 +81,43 @@ export type AdFields = {
   allowWhatsapp: boolean;
 };
 
+// Details are a small flat bag: field key -> text, number or yes/no.
+const MAX_ATTRIBUTES = 40;
+const MAX_ATTRIBUTE_TEXT = 500;
+
+function cleanAttributes(
+  raw: unknown,
+): Record<string, string | number | boolean> | null {
+  if (raw === undefined || raw === null) return {};
+  if (typeof raw !== "object" || Array.isArray(raw)) return null;
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length > MAX_ATTRIBUTES) return null;
+  const out: Record<string, string | number | boolean> = {};
+  for (const [key, value] of entries) {
+    if (!/^[a-zA-Z][a-zA-Z0-9]{0,39}$/.test(key)) return null;
+    if (typeof value === "string") {
+      if (value.length > MAX_ATTRIBUTE_TEXT) return null;
+      if (value.trim()) out[key] = value.trim();
+    } else if (typeof value === "number") {
+      if (!Number.isFinite(value)) return null;
+      out[key] = value;
+    } else if (typeof value === "boolean") out[key] = value;
+    else if (value !== null) return null;
+  }
+  return out;
+}
+
+export type ParseOptions = {
+  // Editing an ad: its current category stays allowed even if it is not
+  // open (navLinks.ts LAUNCH_CATEGORY_IDS).
+  keepCategoryId?: string;
+  // The jobs site is on: new job ads go there, not to the marketplace.
+  jobsSiteOn?: boolean;
+};
+
 export function parseAdPayload(
   body: AdPayload,
+  options: ParseOptions = {},
 ):
   | { ok: true; fields: AdFields }
   | { ok: false; errors: Record<string, string> } {
@@ -93,9 +129,26 @@ export function parseAdPayload(
     : { min: 1, max: 5 };
 
   const errors: Record<string, string> = {};
+  const kept = body.categoryId === options.keepCategoryId;
+  const category = categories.find((c) => c.id === body.categoryId);
   if (!body.categoryId || !VALID_CATEGORY_IDS.has(body.categoryId))
     errors.category = "Choose a valid category.";
+  else if (!kept && !isCategoryOpen(body.categoryId))
+    errors.category = "This category opens soon. Choose another one.";
+  else if (!kept && body.categoryId === "jobs" && options.jobsSiteOn)
+    errors.category = "Post jobs on SLMarket Jobs.";
   if (!body.subcategoryId) errors.subcategory = "Choose a listing type.";
+  else if (
+    category &&
+    !category.subcategories.some((s) => s.id === body.subcategoryId)
+  )
+    errors.subcategory = "Choose a listing type from this category.";
+  const attributes = cleanAttributes(body.attributes);
+  if (!attributes) errors.attributes = "Some details are not valid.";
+  else if (category && !errors.subcategory && body.subcategoryId) {
+    const bad = checkAttributes(category.id, body.subcategoryId, attributes);
+    for (const [key, msg] of Object.entries(bad)) errors[`attr.${key}`] = msg;
+  }
   if (!body.title || body.title.trim().length < 8)
     errors.title = "Add a clear title.";
   if (!body.description || body.description.trim().length < 20)
@@ -124,7 +177,7 @@ export function parseAdPayload(
       description: body.description!.trim(),
       categoryId: body.categoryId!,
       subcategoryId: body.subcategoryId!,
-      attributes: (body.attributes ?? {}) as Prisma.InputJsonValue,
+      attributes: (attributes ?? {}) as Prisma.InputJsonValue,
       images,
       videoUrl: body.videoUrl || null,
       pricingType,

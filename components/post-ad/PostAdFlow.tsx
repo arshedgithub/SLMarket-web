@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useLocale } from "next-intl";
+import { checkAttributes } from "@/config/const/listingFields";
+import { isCategoryOpen } from "@/config/const/navLinks";
+import { jobsUrl } from "@/lib/site/config";
+import { employerNewJobPath } from "@/lib/jobs/routes";
 import { useRouter } from "@/i18n/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { PostAdHeader } from "./PostAdHeader";
@@ -24,6 +29,7 @@ export function PostAdFlow({
   closeHref = "/",
   shops = [],
   edit,
+  jobsSiteOn = false,
 }: {
   sellerPhone?: string;
   sellerName?: string;
@@ -33,7 +39,10 @@ export function PostAdFlow({
   // Edit mode: the listing being changed, as a draft. Saves with PUT to
   // /api/listings/ad/<id>, and keeps its own draft per ad.
   edit?: { listingId: string; draft: AdDraft };
+  // The jobs site is on: picking Jobs hands off to its job form.
+  jobsSiteOn?: boolean;
 }) {
+  const locale = useLocale();
   const draftKey = edit ? `slmarket:ad-edit:${edit.listingId}:v1` : DRAFT_KEY;
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -130,15 +139,30 @@ export function PostAdFlow({
     (index: number): Record<string, string> => {
       const e: Record<string, string> = {};
       if (index === 0) {
-        if (!draft.categoryId || !draft.subcategoryId)
-          e.category = "Pick a category and the type that fits best.";
+        if (!draft.categoryId) e.category = "Pick a category.";
+        else if (
+          !isCategoryOpen(draft.categoryId) &&
+          draft.categoryId !== edit?.draft.categoryId
+        )
+          e.category = "This category opens soon. Pick another one.";
+        else if (!draft.subcategoryId)
+          e.category = e.subcategory = "Pick the subcategory that fits best.";
         if (draft.title.trim().length < 8)
           e.title = "Give it a clear title (at least 8 characters).";
         if (draft.description.trim().length < 20)
           e.description = "Add a few lines so buyers know what to expect.";
-        // Category-specific attributes live under the "Additional details"
-        // disclosure and are genuinely optional in this flow, sellers
-        // shouldn't be blocked by a required field they can't see.
+        // The subcategory's details (listingFields.ts); the same check
+        // runs in the listings API.
+        if (draft.categoryId && draft.subcategoryId) {
+          const bad = checkAttributes(
+            draft.categoryId,
+            draft.subcategoryId,
+            draft.attributes,
+          );
+          for (const [key, msg] of Object.entries(bad)) e[`attr.${key}`] = msg;
+          if (Object.keys(bad).length)
+            e.details = "Fill in the details marked with *.";
+        }
       }
       if (index === 1) {
         const { min, max } = getImageLimits(draft.categoryId);
@@ -175,7 +199,7 @@ export function PostAdFlow({
         e.contactPhone = "Enter a valid phone number.";
       return e;
     },
-    [draft],
+    [draft, edit?.draft.categoryId],
   );
 
   const goNext = () => {
@@ -241,11 +265,21 @@ export function PostAdFlow({
   };
 
   const isLoggedIn = status === "authenticated" && Boolean(session?.user);
+  // Jobs picked while the jobs site is on (a new ad, or an old job ad being
+  // edited stays as it is): the details step shows the hand-off card.
+  const handoffOn = jobsSiteOn && edit?.draft.categoryId !== "jobs";
+  const handingOff = handoffOn && step === 0 && draft.categoryId === "jobs";
+  const jobsHandoffHref = (title: string) => {
+    const qs = new URLSearchParams({ src: "slmarket-post-ad" });
+    if (title.trim()) qs.set("title", title.trim());
+    return jobsUrl(`${employerNewJobPath()}?${qs}`, locale);
+  };
   const primaryError = useMemo(
     () =>
       errors.category ||
       errors.title ||
       errors.description ||
+      errors.details ||
       errors.images ||
       errors.city,
     [errors],
@@ -349,6 +383,8 @@ export function PostAdFlow({
             patchAttr={patchAttr}
             errors={errors}
             onOpenPolicy={() => setPolicyOpen(true)}
+            jobsHandoffHref={handoffOn ? jobsHandoffHref : undefined}
+            keepCategoryId={edit?.draft.categoryId}
           />
         )}
         {step === 1 && (
@@ -409,14 +445,16 @@ export function PostAdFlow({
                 {primaryError}
               </span>
             )}
-            <button
-              type="button"
-              onClick={goNext}
-              className="btn-solid inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
-            >
-              Continue
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            {!handingOff && (
+              <button
+                type="button"
+                onClick={goNext}
+                className="btn-solid inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
+              >
+                Continue
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       )}

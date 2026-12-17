@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jobsEnabled } from "@/lib/flags";
 import { redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -35,6 +36,7 @@ export default async function SellPage({
 
   return (
     <PostAdFlow
+      jobsSiteOn={jobsEnabled()}
       sellerPhone={user?.phone ?? ""}
       sellerName={session.user.name ?? "Your account"}
       shops={shops}

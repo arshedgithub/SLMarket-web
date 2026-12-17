@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { jobsEnabled } from "@/lib/flags";
 import { db } from "@/lib/db";
 import { PostAdFlow } from "@/components/post-ad/PostAdFlow";
 import { listingToDraft } from "@/lib/listings/editDraft";
@@ -25,6 +26,7 @@ export default async function AdminEditListingPage({
 
   return (
     <PostAdFlow
+      jobsSiteOn={jobsEnabled()}
       sellerPhone={listing.seller.phone ?? ""}
       sellerName={listing.seller.name}
       shops={shops}
