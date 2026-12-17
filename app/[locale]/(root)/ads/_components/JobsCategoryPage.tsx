@@ -1,5 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import Image from "next/image";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Search,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/const/navLinks";
 import { jobsUrl } from "@/lib/site/config";
@@ -66,7 +73,42 @@ export async function JobsCategoryPage({
   const chipOn = `${chip} border-blue-600 bg-blue-600 text-white`;
 
   return (
-    <div className="marketplace-page ads-page mx-auto min-h-[60vh] max-w-7xl px-4 pt-4 pb-12 sm:px-6">
+    <div className="marketplace-page ads-page mx-auto min-h-[60vh] max-w-7xl px-4 pt-0 pb-12 sm:px-6 sm:pt-4">
+      {/* Phones: the global top bar is hidden on /ads pages, so logo and a
+          job search (opens the jobs site search) sit here, as on the other
+          listings pages. */}
+      <form
+        action={jobsUrl("/search", locale)}
+        method="get"
+        role="search"
+        className="flex h-16 items-center gap-2 sm:hidden"
+      >
+        <Link href="/" aria-label="SLMarket.lk" className="shrink-0">
+          <Image
+            src="/icon.png"
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9"
+          />
+        </Link>
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--color-market-border)] bg-[var(--color-market-surface)] px-3">
+          <Search
+            aria-hidden
+            className="h-4 w-4 shrink-0 text-[var(--color-market-text-secondary)]"
+          />
+          <input
+            type="search"
+            name="q"
+            enterKeyHint="search"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
+            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+          />
+          <input type="hidden" name="src" value={SRC} />
+        </label>
+      </form>
+
       <nav aria-label={tb("allListings")} className="text-sm">
         <ol className="flex flex-wrap items-center gap-1 text-[var(--color-market-text-secondary)]">
           <li>

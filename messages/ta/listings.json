@@ -367,7 +367,7 @@
   },
   "jobsCategory": {
     "title": "Jobs in Sri Lanka",
-    "subTitle": "{sub} jobs in Sri Lanka",
+    "subTitle": "{sub}: jobs in Sri Lanka",
     "intro": "Real vacancies from SLMarket Jobs. Open a job to see the details and apply.",
     "postJob": "Post a job, free",
     "seeAll": "See all on SLMarket Jobs",
@@ -379,6 +379,7 @@
     "next": "Next",
     "pageOf": "Page {page} of {pages}",
     "emptyTitle": "No vacancies here yet",
-    "emptyBody": "New jobs are added every day. See every job on SLMarket Jobs, or post one yourself."
+    "emptyBody": "New jobs are added every day. See every job on SLMarket Jobs, or post one yourself.",
+    "searchPlaceholder": "Search jobs"
   }
 }

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { authConfig } from "@/auth.config";
 import { routing } from "@/i18n/routing";
-import { categories } from "@/config/const/navLinks";
+import { categories, isCategoryOpen } from "@/config/const/navLinks";
 import { districtFromSlug } from "@/lib/business/directory/geo";
 import { RESERVED_SLUGS } from "@/lib/business/slug";
 import { businessStatus, isShortLinkTarget } from "@/lib/business/status";
@@ -195,6 +195,10 @@ export default auth(async (req) => {
     ) {
       return notFound(req, locale, "ad");
     }
+    // A category that is not open yet (navLinks.ts LAUNCH_CATEGORY_IDS):
+    // a temporary redirect to all ads, so old links still land somewhere.
+    if (!isCategoryOpen(category.id))
+      return NextResponse.redirect(new URL(`/${locale}/ads`, req.url), 307);
   }
   const adMatch = pathname.match(/^\/ad(?:\/([^/]+))?(\/.+)?\/?$/);
   if (adMatch) {
