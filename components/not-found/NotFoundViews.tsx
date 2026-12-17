@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { categories } from "@/config/const/navLinks";
+import { browseCategories as categories } from "@/config/const/navLinks";
 import { categoryAccent, categoryGlyphSrc } from "@/config/const/categoryIcons";
 
 /*
