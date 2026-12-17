@@ -1,86 +1,76 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getJobsHome } from "@/lib/jobs/queries";
-import { governmentPath, searchPath, companiesPath } from "@/lib/jobs/routes";
+import { Suspense } from "react";
+import { setRequestLocale } from "next-intl/server";
 import { JobsHero } from "@/components/jobs/JobsHero";
-import { QuickTiles } from "@/components/jobs/QuickTiles";
-import { JobCard } from "@/components/jobs/JobCard";
-import { GovTable } from "@/components/jobs/GovTable";
-import { EmployerGrid } from "@/components/jobs/EmployerGrid";
-import { JobsBanners } from "@/components/jobs/Banners";
-import { EmptyState, Section } from "@/components/jobs/Section";
+import { HeroPreload } from "@/components/jobs/home/HeroImage";
+import {
+  FirstScreen,
+  FirstScreenSkeleton,
+} from "@/components/jobs/home/FirstScreen";
+import {
+  CategoriesSection,
+  EmployersSection,
+  ExamsSection,
+  HomeBanners,
+  SectionSkeleton,
+  WalkInsSection,
+} from "@/components/jobs/home/Sections";
 
-export const revalidate = 60;
-
-// Jobs home. Every section reads the database; a section with nothing to
-// show is left out rather than padded.
+/*
+ * Jobs home. The hero (H1, search, pillars) paints at once; every data
+ * section streams in behind a skeleton of its own size. Sections with
+ * nothing to show are left out. Order: what is new and closing first
+ * (latest, government, overseas), then walk-ins and exam deadlines, then
+ * ways to browse, then the calls to action.
+ */
 export default async function JobsHomePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { locale } = await params;
+  const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
-  const [t, data] = await Promise.all([getTranslations("jobs.home"), getJobsHome()]);
+  const tab = typeof sp.tab === "string" ? sp.tab : null;
 
   return (
     <>
-      <JobsHero locale={locale} activeCount={data.activeCount} />
+      <HeroPreload />
+      <JobsHero locale={locale} />
 
-      <Section id="browse" title={t("browse")}>
-        <QuickTiles />
-      </Section>
+      <Suspense fallback={<FirstScreenSkeleton />}>
+        <FirstScreen tab={tab} />
+      </Suspense>
 
-      <Section
-        id="latest"
-        title={t("latest")}
-        more={data.latest.length ? { href: searchPath(), label: t("seeAll") } : undefined}
+      {/* From 1024px these two sit in the first screen's left column. */}
+      <div className="lg:hidden">
+        <Suspense
+          fallback={<SectionSkeleton count={3} h={112} cols="md:grid-cols-3" />}
+        >
+          <WalkInsSection />
+        </Suspense>
+        <Suspense
+          fallback={<SectionSkeleton count={4} h={124} cols="sm:grid-cols-2" />}
+        >
+          <ExamsSection />
+        </Suspense>
+      </div>
+
+      <CategoriesSection />
+
+      <Suspense
+        fallback={
+          <SectionSkeleton
+            count={4}
+            h={78}
+            cols="sm:grid-cols-2 lg:grid-cols-4"
+          />
+        }
       >
-        {data.latest.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {data.latest.map((job) => <JobCard key={job.id} job={job} />)}
-          </div>
-        ) : (
-          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
-        )}
-      </Section>
+        <EmployersSection />
+      </Suspense>
 
-      {data.walkIns.length > 0 && (
-        <Section
-          id="walk-ins"
-          title={t("walkIns")}
-          subtitle={t("walkInsSub")}
-          more={{ href: searchPath({ walkIn: true }), label: t("seeAll") }}
-        >
-          <div className="grid gap-4 md:grid-cols-2">
-            {data.walkIns.map((job) => <JobCard key={job.id} job={job} />)}
-          </div>
-        </Section>
-      )}
-
-      {data.govVacancies.length > 0 && (
-        <Section
-          id="government"
-          title={t("government")}
-          subtitle={t("governmentSub")}
-          more={{ href: governmentPath(), label: t("viewGovernment") }}
-        >
-          <GovTable rows={data.govVacancies} />
-        </Section>
-      )}
-
-      {data.examDeadlines.length > 0 && (
-        <Section id="exams" title={t("examDeadlines")} more={{ href: governmentPath("exams"), label: t("viewGovernment") }}>
-          <GovTable rows={data.examDeadlines} />
-        </Section>
-      )}
-
-      {data.employers.length > 0 && (
-        <Section id="employers" title={t("employers")} more={{ href: companiesPath(), label: t("seeAll") }}>
-          <EmployerGrid employers={data.employers} />
-        </Section>
-      )}
-
-      <JobsBanners />
+      <HomeBanners />
     </>
   );
 }

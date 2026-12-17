@@ -1,4 +1,8 @@
-import type { GovItemType, JobEmploymentType, JobWorkMode } from "@prisma/client";
+import type {
+  GovItemType,
+  JobEmploymentType,
+  JobWorkMode,
+} from "@prisma/client";
 import { districtFromSlug, districtSlug } from "@/lib/business/directory/geo";
 import { isJobCategory } from "./taxonomy";
 
@@ -47,8 +51,10 @@ export type JobSearchParams = {
   salaryMin?: number;
   experience?: string;
   posted?: "1d" | "3d" | "7d" | "30d";
-  foreign?: boolean;
-  walkIn?: boolean;
+  foreign?: boolean; // overseas jobs only
+  local?: boolean; // jobs in Sri Lanka only (no overseas)
+  country?: string; // overseas destination, ISO 3166-1 alpha-2
+  walkIn?: boolean | "week"; // any walk-in, or one in the next 7 days
   sort?: "relevance" | "newest" | "salary" | "closing";
   page?: number;
 };
@@ -64,6 +70,8 @@ const SEARCH_KEYS: (keyof JobSearchParams)[] = [
   "experience",
   "posted",
   "foreign",
+  "local",
+  "country",
   "walkIn",
   "sort",
   "page",
@@ -80,6 +88,18 @@ export function searchPath(params: JobSearchParams = {}): string {
   }
   const s = qs.toString();
   return s ? `/search?${s}` : "/search";
+}
+
+// Overseas jobs: /overseas, with the same filters as search (minus the
+// overseas flag, which the page always sets).
+export function overseasPath(
+  params: Pick<
+    JobSearchParams,
+    "q" | "country" | "category" | "sort" | "page"
+  > = {},
+): string {
+  const qs = searchPath(params).split("?")[1];
+  return qs ? `/overseas?${qs}` : "/overseas";
 }
 
 // ─── Landing pages ───────────────────────────────────────────────────────────
@@ -126,6 +146,8 @@ export function parseLandingSegment(
 export const employerPath = (businessSlug: string) =>
   `/${EMPLOYER_PATH}/${businessSlug}`;
 export const companiesPath = () => "/companies";
+// "Post a job": the page for employers.
+export const employersPath = () => "/employers";
 
 // ─── Government ──────────────────────────────────────────────────────────────
 
@@ -140,6 +162,12 @@ export type GovTab = (typeof GOV_TABS)[number]["tab"];
 
 export const governmentPath = (tab?: GovTab) =>
   tab ? `/government/${tab}` : "/government";
+
+// Exam, result and notice gazettes in one list, optionally one type.
+export const GAZETTE_TYPES = ["exam", "result", "notice"] as const;
+export type GazetteType = (typeof GAZETTE_TYPES)[number];
+export const gazettesPath = (type?: GazetteType) =>
+  type ? `/government/gazettes?type=${type}` : "/government/gazettes";
 export const govItemPath = (slug: string) => `/government/${slug}`;
 export const govAuthorityPath = (slug: string) =>
   `/government/authority/${slug}`;
@@ -148,12 +176,20 @@ export const govAuthorityPath = (slug: string) =>
 export const GOV_RESERVED_SLUGS: ReadonlySet<string> = new Set([
   ...GOV_TABS.map((t) => t.tab),
   "authority",
+  "gazettes",
 ]);
 
 export const careerGuidesPath = () => "/career-guides";
 
+// Curated lists (WhatsApp channel posts link here): /collections/{slug}
+export const collectionPath = (slug: string, src?: string) =>
+  src
+    ? `/collections/${slug}?src=${encodeURIComponent(src)}`
+    : `/collections/${slug}`;
+
 // ─── Candidate area ──────────────────────────────────────────────────────────
 
+export const mePath = () => "/me";
 export const meApplicationsPath = () => "/me/applications";
 export const meSavedPath = () => "/me/saved";
 export const meAlertsPath = () => "/me/alerts";

@@ -47,7 +47,9 @@ export type NotificationType =
   | "listing_approved"
   | "listing_changes_requested"
   | "listing_rejected"
-  | "new_listings";
+  | "new_listings"
+  | "job_approved"
+  | "job_rejected";
 
 export interface NotificationDoc {
   id: string;

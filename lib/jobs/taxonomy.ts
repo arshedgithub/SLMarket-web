@@ -45,6 +45,18 @@ export const JOB_CATEGORIES: readonly JobCategory[] = [
   category("other", "Ellipsis"),
 ];
 
+// Shown first: the header's Jobs menu and the hero's quick links.
+export const POPULAR_CATEGORY_IDS = [
+  "driver",
+  "sales",
+  "it",
+  "accounting",
+  "hotel-restaurant",
+  "delivery",
+  "teaching",
+  "customer-service",
+] as const;
+
 const CATEGORY_IDS = new Set(JOB_CATEGORIES.map((c) => c.id));
 
 export function isJobCategory(id: string): boolean {

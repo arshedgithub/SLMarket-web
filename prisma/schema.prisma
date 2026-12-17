@@ -49,18 +49,23 @@ model User {
   recentlyViewedAds       RecentlyViewedAd[]
 
   // SLMarket Jobs (lib/jobs/ only)
-  jobPostings          JobPosting[]
-  jobApplications      JobApplication[]
-  jobCandidateProfile  JobCandidateProfile?
-  jobCvFiles           JobCvFile[]
-  jobCvAccessLogs      JobCvAccessLog[]
-  jobConsents          JobConsent[]
-  jobSaved             JobSaved[]
-  jobAlerts            JobAlert[]
-  jobExternalClicks    JobExternalApplyClick[]
-  jobAdminAuditLogs    JobAdminAuditLog[]
-  govItemsPublished    GovGazetteItem[]
-  creditLedgerEntries  CreditLedgerEntry[]
+  jobPostings           JobPosting[]
+  jobApplications       JobApplication[]
+  jobCandidateProfile   JobCandidateProfile?
+  jobCvFiles            JobCvFile[]
+  jobCvAccessLogs       JobCvAccessLog[]
+  jobConsents           JobConsent[]
+  jobSaved              JobSaved[]
+  jobAlerts             JobAlert[]
+  jobExternalClicks     JobExternalApplyClick[]
+  jobAdminAuditLogs     JobAdminAuditLog[]
+  jobsCurated           JobPosting[]            @relation("CuratedJobs")
+  jobClaimRequests      JobClaimRequest[]       @relation("JobClaimRequests")
+  jobClaimReviews       JobClaimRequest[]       @relation("JobClaimReviews")
+  jobRemovalRequests    JobRemovalRequest[]     @relation("JobRemovalRequests")
+  jobRemovalResolutions JobRemovalRequest[]     @relation("JobRemovalResolutions")
+  govItemsPublished     GovGazetteItem[]
+  creditLedgerEntries   CreditLedgerEntry[]
 
   @@map("users")
 }
@@ -177,15 +182,17 @@ model BusinessProfile {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  owner        User                  @relation(fields: [ownerId], references: [id])
-  subscription BusinessSubscription?
-  branches     Branch[]
-  listings     Listing[]
-  verification VerificationRequest?
-  offers       BusinessOffer[]
-  spotlights   SpotlightCampaign[]
-  jobPostings  JobPosting[]
-  credits      CreditLedgerEntry[]
+  owner            User                  @relation(fields: [ownerId], references: [id])
+  subscription     BusinessSubscription?
+  branches         Branch[]
+  listings         Listing[]
+  verification     VerificationRequest?
+  offers           BusinessOffer[]
+  spotlights       SpotlightCampaign[]
+  jobPostings      JobPosting[]
+  jobsClaimed      JobPosting[]          @relation("ClaimedJobs")
+  jobClaimRequests JobClaimRequest[]
+  credits          CreditLedgerEntry[]
 
   @@index([ownerId])
   @@index([status])
@@ -937,6 +944,21 @@ enum JobApplyMethod {
   EASY_APPLY // the saved candidate profile (+ default CV)
   CV_APPLY // a chosen or newly uploaded CV, optional cover note
   EXTERNAL // the employer's own https site
+  WHATSAPP // a WhatsApp chat with the employer (applyWhatsapp); no account needed
+  EMAIL // an email to the employer (applyEmail); no account needed
+}
+
+// Who a listing comes from. CURATED: found and listed by the SLMarket Jobs
+// team from a public source (lib/jobs/curated.ts); external apply only.
+enum JobSourceType {
+  EMPLOYER
+  CURATED
+}
+
+enum JobRequestStatus {
+  PENDING
+  APPROVED // claim approved / removal done
+  REJECTED
 }
 
 enum JobStatus {
@@ -994,72 +1016,99 @@ enum JobAlertChannel {
 }
 
 model JobPosting {
-  id                String              @id @default(cuid())
-  slug              String              @unique // slugified title; URL is /job/{slug}-{id}
-  postedById        String
-  businessProfileId String? // null = "Private employer"
-  title             String
-  description       String
-  responsibilities  String[]            @default([])
-  requirements      String[]            @default([])
-  skills            String[]            @default([])
-  category          String // lib/jobs/taxonomy.ts
-  subcategory       String?
-  employmentType    JobEmploymentType
-  workMode          JobWorkMode         @default(ONSITE)
-  district          String
-  city              String?
-  latitude          Float?
-  longitude         Float?
-  showExactLocation Boolean             @default(false)
-  salaryMin         Int? // rupees
-  salaryMax         Int?
-  salaryPeriod      JobSalaryPeriod     @default(MONTH)
-  salaryVisible     Boolean             @default(true)
-  experienceLevel   JobExperienceLevel  @default(NONE)
-  education         String?
-  languages         String[]            @default([])
-  shiftDetails      String?
-  vacancies         Int                 @default(1)
-  benefits          String[]            @default([]) // ids from lib/jobs/taxonomy.ts
-  applyMethods      JobApplyMethod[]
-  externalUrl       String? // https only
-  externalDomain    String? // host of externalUrl, shown and filterable
-  isWalkIn          Boolean             @default(false)
-  walkInAt          DateTime?
-  walkInLocation    String?
-  isUrgent          Boolean             @default(false)
-  isForeignEmployment Boolean           @default(false)
-  agencyLicenseNo   String?
-  closingDate       DateTime?
-  status            JobStatus           @default(DRAFT)
-  rejectionReason   String?
-  reviewedById      String?
-  reviewedAt        DateTime?
-  publishedAt       DateTime?
-  featuredUntil     DateTime?
-  viewCount         Int                 @default(0)
-  legacyListingId   String?             @unique // the marketplace ad it came from
-  legacySlug        String?             @unique
+  id                         String                   @id @default(cuid())
+  slug                       String                   @unique // slugified title; URL is /job/{slug}-{id}
+  postedById                 String
+  businessProfileId          String? // null = "Private employer"
+  title                      String
+  description                String
+  responsibilities           String[]                 @default([])
+  requirements               String[]                 @default([])
+  skills                     String[]                 @default([])
+  category                   String // lib/jobs/taxonomy.ts
+  subcategory                String?
+  employmentType             JobEmploymentType
+  workMode                   JobWorkMode              @default(ONSITE)
+  district                   String? // null: remote or overseas, no Sri Lanka district
+  city                       String?
+  latitude                   Float?
+  longitude                  Float?
+  showExactLocation          Boolean                  @default(false)
+  salaryMin                  Int? // in salaryCurrency (rupees for LKR)
+  salaryMax                  Int?
+  salaryCurrency             String                   @default("LKR") // ISO 4217
+  salaryPeriod               JobSalaryPeriod          @default(MONTH)
+  salaryVisible              Boolean                  @default(true)
+  experienceLevel            JobExperienceLevel?      @default(NONE) // null: not specified
+  education                  String?
+  languages                  String[]                 @default([])
+  shiftDetails               String?
+  vacancies                  Int                      @default(1)
+  benefits                   String[]                 @default([]) // ids from lib/jobs/taxonomy.ts
+  applyMethods               JobApplyMethod[]
+  externalUrl                String? // https only
+  externalDomain             String? // host of externalUrl, shown and filterable
+  // Direct-contact apply. Never selected by public queries: the browser only
+  // gets them through /api/jobs/apply (a redirect), so they are not in any
+  // page's HTML.
+  applyWhatsapp              String? // 94XXXXXXXXX
+  applyEmail                 String?
+  isWalkIn                   Boolean                  @default(false)
+  walkInAt                   DateTime?
+  walkInLocation             String?
+  isUrgent                   Boolean                  @default(false)
+  isForeignEmployment        Boolean                  @default(false)
+  agencyLicenseNo            String?
+  // Overseas jobs only (required there, lib/jobs/postingSchema.ts)
+  destinationCountry         String? // ISO 3166-1 alpha-2, e.g. "AE"
+  destinationCity            String?
+  closingDate                DateTime?
+  endedAt                    DateTime? // closed or expired at; deleted 7 days later (lib/jobs/lifecycle.ts)
+  // Curated listings (sourceType CURATED). companyName is shown when there
+  // is no business profile. No logos and no phone numbers, ever.
+  sourceType                 JobSourceType            @default(EMPLOYER)
+  sourceName                 String?
+  sourceUrl                  String? // https only
+  companyName                String?
+  curatedById                String? // the admin who listed it
+  lastVerifiedAt             DateTime? // source link last answered (weekly cron)
+  sourceDeadAt               DateTime? // set by the cron when the source link is gone
+  claimedAt                  DateTime?
+  claimedByBusinessProfileId String?
+  status                     JobStatus                @default(DRAFT)
+  rejectionReason            String?
+  reviewedById               String?
+  reviewedAt                 DateTime?
+  publishedAt                DateTime?
+  featuredUntil              DateTime?
+  viewCount                  Int                      @default(0)
+  legacyListingId            String?                  @unique // the marketplace ad it came from
+  legacySlug                 String?                  @unique
   // Maintained by the job_postings_search_vector trigger (title, skills,
   // employer name, description); see the migration.
-  searchVector      Unsupported("tsvector")?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  searchVector               Unsupported("tsvector")?
+  createdAt                  DateTime                 @default(now())
+  updatedAt                  DateTime                 @updatedAt
 
-  postedBy       User                    @relation(fields: [postedById], references: [id])
-  business       BusinessProfile?        @relation(fields: [businessProfileId], references: [id], onDelete: SetNull)
-  applications   JobApplication[]
-  saved          JobSaved[]
-  externalClicks JobExternalApplyClick[]
+  postedBy        User                    @relation(fields: [postedById], references: [id])
+  business        BusinessProfile?        @relation(fields: [businessProfileId], references: [id], onDelete: SetNull)
+  applications    JobApplication[]
+  saved           JobSaved[]
+  externalClicks  JobExternalApplyClick[]
+  curatedBy       User?                   @relation("CuratedJobs", fields: [curatedById], references: [id], onDelete: SetNull)
+  claimedBy       BusinessProfile?        @relation("ClaimedJobs", fields: [claimedByBusinessProfileId], references: [id], onDelete: SetNull)
+  claimRequests   JobClaimRequest[]
+  removalRequests JobRemovalRequest[]
 
   @@index([status, publishedAt])
+  @@index([sourceType, status])
   @@index([status, category, district])
   @@index([status, closingDate])
   @@index([businessProfileId])
   @@index([postedById])
   @@index([searchVector], type: Gin)
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "job_postings_title_trgm_idx")
+  @@index([isForeignEmployment, destinationCountry])
   @@map("job_postings")
 }
 
@@ -1217,6 +1266,57 @@ model JobExternalApplyClick {
   @@map("job_external_apply_clicks")
 }
 
+// "Are you the employer? Claim this job" on a curated listing. The
+// requester is signed in; they name one of their business profiles or give
+// a business email the team can check. Approval moves the job to the
+// business profile (lib/jobs/curated.ts).
+model JobClaimRequest {
+  id                String           @id @default(cuid())
+  jobId             String
+  requesterId       String
+  businessProfileId String? // one the requester owns
+  businessEmail     String? // checked by the team before approving
+  message           String? // up to 1,000 characters
+  status            JobRequestStatus @default(PENDING)
+  reviewedById      String?
+  reviewedAt        DateTime?
+  reviewNote        String?
+  createdAt         DateTime         @default(now())
+
+  job             JobPosting       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  requester       User             @relation("JobClaimRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  businessProfile BusinessProfile? @relation(fields: [businessProfileId], references: [id], onDelete: SetNull)
+  reviewedBy      User?            @relation("JobClaimReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([jobId])
+  @@map("job_claim_requests")
+}
+
+// "Request removal" on any listing; anyone may send one. Target: handled
+// within 24 hours (the admin queue shows the age).
+model JobRemovalRequest {
+  id           String           @id @default(cuid())
+  jobId        String
+  reason       String // lib/jobs/curated.ts REMOVAL_REASONS
+  details      String? // up to 1,000 characters
+  contactEmail String? // optional, only to tell them the outcome
+  requesterId  String?
+  status       JobRequestStatus @default(PENDING)
+  resolvedById String?
+  resolvedAt   DateTime?
+  resolution   String?
+  createdAt    DateTime         @default(now())
+
+  job        JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  requester  User?      @relation("JobRemovalRequests", fields: [requesterId], references: [id], onDelete: SetNull)
+  resolvedBy User?      @relation("JobRemovalResolutions", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([jobId])
+  @@map("job_removal_requests")
+}
+
 model JobAdminAuditLog {
   id          String   @id @default(cuid())
   adminUserId String
@@ -1278,8 +1378,8 @@ model GovAuthority {
 }
 
 model GovGazetteItem {
-  id                  String        @id @default(cuid())
-  slug                String        @unique
+  id                  String                   @id @default(cuid())
+  slug                String                   @unique
   type                GovItemType
   title               String
   titleSi             String?
@@ -1288,30 +1388,30 @@ model GovGazetteItem {
   gazetteNumber       String?
   gazetteDate         DateTime?
   summary             String
-  eligibility         String        @default("")
+  eligibility         String                   @default("")
   ageMin              Int?
   ageMax              Int?
-  qualifications      String[]      @default([])
+  qualifications      String[]                 @default([])
   vacancies           Int?
   salaryScale         String?
-  districts           String[]      @default([]) // ["ALL"] = island-wide
+  districts           String[]                 @default([]) // ["ALL"] = island-wide
   // Ordered [{ "label": "Applications close", "date": "2027-01-15" }, ...]
-  keyDates            Json          @default("[]")
+  keyDates            Json                     @default("[]")
   applicationClosesAt DateTime?
   examDate            DateTime?
-  howToApply          String        @default("") // markdown subset
-  documentsNeeded     String[]      @default([])
+  howToApply          String                   @default("") // markdown subset
+  documentsNeeded     String[]                 @default([])
   officialUrl         String // https, required
   officialPdfUrl      String?
   languagesAvailable  GovLanguage[]
-  relatedItemIds      String[]      @default([])
-  status              GovItemStatus @default(DRAFT)
+  relatedItemIds      String[]                 @default([])
+  status              GovItemStatus            @default(DRAFT)
   publishedById       String
   verifiedAt          DateTime?
   // Maintained by the gov_gazette_items_search_vector trigger.
   searchVector        Unsupported("tsvector")?
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
 
   authority   GovAuthority @relation(fields: [issuingAuthorityId], references: [id])
   publishedBy User         @relation(fields: [publishedById], references: [id])

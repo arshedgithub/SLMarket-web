@@ -13,20 +13,32 @@ import { ThemeProvider } from "@/components/theme-provider";
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Inter (body) and Plus Jakarta Sans (headings) are variable fonts: one
+// file each covers every weight in use. They are the only fonts preloaded;
+// Sinhala and Tamil load when a page uses those scripts (unicode-range).
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 // A distinct, more premium display face for section headings only — the
 // body keeps Inter for readability.
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-heading-face",
+  display: "swap",
 });
 const notoSansTamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   variable: "--font-tamil",
+  display: "swap",
+  preload: false,
 });
 const notoSansSinhala = Noto_Sans_Sinhala({
   subsets: ["sinhala"],
   variable: "--font-sinhala",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

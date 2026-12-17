@@ -1,0 +1,15 @@
+{
+  "name": "SLMarket Jobs",
+  "short_name": "SLM Jobs",
+  "description": "Private jobs, government vacancies, licensed overseas jobs and official gazettes in Sri Lanka.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#0b2545",
+  "icons": [
+    { "src": "/images/jobs/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/images/jobs/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/images/jobs/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

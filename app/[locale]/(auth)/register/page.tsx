@@ -4,6 +4,7 @@ import { AuthTabs } from "@/components/auth/AuthTabs";
 import { ExistingAccountNotice } from "@/components/auth/ExistingAccountNotice";
 import { useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { authReturnPathFromUrl } from "@/lib/auth/returnTo";
 import { useRouter, Link } from "@/i18n/navigation";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
@@ -23,8 +24,7 @@ import { SRI_LANKA_DISTRICTS } from "@/config/const/sriLankaLocations";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 
 function getRedirectTarget(): string | null {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("next") ?? params.get("callbackUrl");
+  return authReturnPathFromUrl();
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

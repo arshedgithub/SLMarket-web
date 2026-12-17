@@ -9,7 +9,7 @@ import type { JobSearchParams } from "./routes";
  * applicant data, no contact numbers.
  */
 
-const cardSelect = {
+export const cardSelect = {
   id: true,
   slug: true,
   title: true,
@@ -28,9 +28,16 @@ const cardSelect = {
   walkInLocation: true,
   isUrgent: true,
   isForeignEmployment: true,
+  agencyLicenseNo: true,
+  destinationCountry: true,
+  destinationCity: true,
+  salaryCurrency: true,
+  experienceLevel: true,
   closingDate: true,
   publishedAt: true,
   featuredUntil: true,
+  sourceType: true,
+  companyName: true, // curated listings: shown in place of a business name
   business: {
     select: { name: true, slug: true, logoUrl: true, isVerified: true },
   },
@@ -40,7 +47,10 @@ export type JobCardData = Prisma.JobPostingGetPayload<{
   select: typeof cardSelect;
 }>;
 
-const live = (now: Date): Prisma.JobPostingWhereInput => ({
+const daysFrom = (now: Date, days: number) =>
+  new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+export const live = (now: Date): Prisma.JobPostingWhereInput => ({
   status: "ACTIVE",
   OR: [{ closingDate: null }, { closingDate: { gte: now } }],
 });
@@ -60,7 +70,7 @@ export type JobsHomeData = {
   examDeadlines: GovRow[];
 };
 
-const govSelect = {
+export const govSelect = {
   id: true,
   slug: true,
   type: true,
@@ -69,10 +79,15 @@ const govSelect = {
   applicationClosesAt: true,
   examDate: true,
   gazetteDate: true,
+  gazetteNumber: true,
+  districts: true,
+  verifiedAt: true,
   authority: { select: { name: true, slug: true } },
 } satisfies Prisma.GovGazetteItemSelect;
 
-export type GovRow = Prisma.GovGazetteItemGetPayload<{ select: typeof govSelect }>;
+export type GovRow = Prisma.GovGazetteItemGetPayload<{
+  select: typeof govSelect;
+}>;
 
 export async function getJobsHome(now = new Date()): Promise<JobsHomeData> {
   const [activeCount, latest, walkIns, employers, govVacancies, examDeadlines] =
@@ -113,7 +128,14 @@ export async function getJobsHome(now = new Date()): Promise<JobsHomeData> {
       }),
     ]);
 
-  return { activeCount, latest, walkIns, employers, govVacancies, examDeadlines };
+  return {
+    activeCount,
+    latest,
+    walkIns,
+    employers,
+    govVacancies,
+    examDeadlines,
+  };
 }
 
 // Verified, active businesses with live jobs, most open jobs first.
@@ -125,11 +147,23 @@ export async function getHiringEmployers(take: number, now = new Date()) {
     orderBy: { _count: { businessProfileId: "desc" } },
     take: take * 2,
   });
-  const counts = new Map(groups.map((g) => [g.businessProfileId!, g._count._all]));
+  const counts = new Map(
+    groups.map((g) => [g.businessProfileId!, g._count._all]),
+  );
   if (!counts.size) return [];
   const businesses = await db.businessProfile.findMany({
-    where: { id: { in: [...counts.keys()] }, status: "ACTIVE", isVerified: true },
-    select: { id: true, name: true, slug: true, logoUrl: true, isVerified: true },
+    where: {
+      id: { in: [...counts.keys()] },
+      status: "ACTIVE",
+      isVerified: true,
+    },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      logoUrl: true,
+      isVerified: true,
+    },
   });
   return businesses
     .map(({ id, ...b }) => ({ ...b, jobCount: counts.get(id) ?? 0 }))
@@ -160,7 +194,12 @@ export async function searchJobs(params: JobSearchParams, now = new Date()) {
     if (district) and.push({ district });
   }
   if (params.foreign) and.push({ isForeignEmployment: true });
-  if (params.walkIn) and.push({ isWalkIn: true });
+  if (params.country)
+    and.push({ isForeignEmployment: true, destinationCountry: params.country });
+  else if (params.local) and.push({ isForeignEmployment: false });
+  if (params.walkIn === "week")
+    and.push({ isWalkIn: true, walkInAt: { gte: now, lte: daysFrom(now, 7) } });
+  else if (params.walkIn) and.push({ isWalkIn: true });
   if (params.salaryMin) and.push({ salaryMax: { gte: params.salaryMin } });
 
   const orderBy: Prisma.JobPostingOrderByWithRelationInput[] =
@@ -182,7 +221,12 @@ export async function searchJobs(params: JobSearchParams, now = new Date()) {
       select: cardSelect,
     }),
   ]);
-  return { total, jobs, page, pages: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)) };
+  return {
+    total,
+    jobs,
+    page,
+    pages: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)),
+  };
 }
 
 // ─── Detail ──────────────────────────────────────────────────────────────────
@@ -205,6 +249,8 @@ export async function getPublicJob(id: string) {
       externalUrl: true,
       externalDomain: true,
       agencyLicenseNo: true,
+      sourceName: true,
+      sourceUrl: true,
       status: true,
       business: {
         select: {
@@ -267,6 +313,24 @@ export async function getGovItem(slug: string) {
       documentsNeeded: true,
       officialUrl: true,
       verifiedAt: true,
+    },
+  });
+}
+
+// ─── Direct-contact apply ────────────────────────────────────────────────────
+
+// The employer's WhatsApp number and email for one live job. Only the
+// /api/jobs/apply redirect reads these; no page ever selects them.
+export async function getDirectApplyContact(id: string, now = new Date()) {
+  return db.jobPosting.findFirst({
+    where: { id, ...live(now) },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      applyMethods: true,
+      applyWhatsapp: true,
+      applyEmail: true,
     },
   });
 }

@@ -97,5 +97,11 @@
     "title": "All categories",
     "description": "Every category on SLMarket.lk, from vehicles and property to jobs and services.",
     "intro": "Pick a category, or a type of item inside it."
+  },
+  "jobs": {
+    "eyebrow": "SLMarket Jobs",
+    "heading": "Latest jobs",
+    "seeAll": "See all jobs",
+    "opensOnJobs": "Opens on SLMarket Jobs"
   }
 }

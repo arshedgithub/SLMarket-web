@@ -16,10 +16,12 @@ export function getNotificationIcon(type: NotificationType): LucideIcon {
     case "enquiry":
       return MessageSquare;
     case "listing_approved":
+    case "job_approved":
       return CheckCircle2;
     case "listing_changes_requested":
       return AlertTriangle;
     case "listing_rejected":
+    case "job_rejected":
       return XCircle;
     case "new_listings":
       return Sparkles;

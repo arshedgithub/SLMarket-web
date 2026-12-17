@@ -97,5 +97,11 @@
     "title": "அனைத்து வகைகள்",
     "description": "வாகனங்கள், சொத்துகள் முதல் வேலைகள், சேவைகள் வரை SLMarket.lk இன் அனைத்து வகைகளும்.",
     "intro": "ஒரு வகையை, அல்லது அதற்குள் உள்ள ஒரு பிரிவைத் தேர்ந்தெடுங்கள்."
+  },
+  "jobs": {
+    "eyebrow": "SLMarket Jobs",
+    "heading": "Latest jobs",
+    "seeAll": "See all jobs",
+    "opensOnJobs": "Opens on SLMarket Jobs"
   }
 }

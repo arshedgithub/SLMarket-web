@@ -45,7 +45,9 @@ const isAdmin = (a: Actor): boolean => a?.role === "ADMIN";
 
 export function isEmployerOf(actor: Actor, job: JobFacts): boolean {
   if (!actor) return false;
-  return actor.userId === job.postedById || actor.userId === job.businessOwnerId;
+  return (
+    actor.userId === job.postedById || actor.userId === job.businessOwnerId
+  );
 }
 
 // ─── Jobs ────────────────────────────────────────────────────────────────────
@@ -60,7 +62,9 @@ const PUBLIC_JOB_STATUSES: ReadonlySet<JobStatus> = new Set([
 
 export function canViewJob(actor: Actor, job: JobFacts): boolean {
   return (
-    PUBLIC_JOB_STATUSES.has(job.status) || isAdmin(actor) || isEmployerOf(actor, job)
+    PUBLIC_JOB_STATUSES.has(job.status) ||
+    isAdmin(actor) ||
+    isEmployerOf(actor, job)
   );
 }
 
@@ -71,16 +75,17 @@ export function canEditJob(actor: Actor, job: JobFacts): boolean {
 }
 
 export function canApplyToJob(actor: Actor, job: JobFacts): boolean {
-  return (
-    !!actor && job.status === "ACTIVE" && !isEmployerOf(actor, job)
-  );
+  return !!actor && job.status === "ACTIVE" && !isEmployerOf(actor, job);
 }
 
 export const canModerateJobs = (actor: Actor) => isAdmin(actor);
 
 // ─── Applications ────────────────────────────────────────────────────────────
 
-export function canViewApplication(actor: Actor, app: ApplicationFacts): boolean {
+export function canViewApplication(
+  actor: Actor,
+  app: ApplicationFacts,
+): boolean {
   if (!actor) return false;
   return (
     isAdmin(actor) ||
@@ -160,3 +165,26 @@ export function canViewCandidateProfile(
 // ─── Government ──────────────────────────────────────────────────────────────
 
 export const canManageGovernment = (actor: Actor) => isAdmin(actor);
+
+// ─── Candidate area ──────────────────────────────────────────────────────────
+
+// /me pages and their APIs: any signed-in user, and only ever their own
+// rows (every query is scoped to actor.userId).
+export const canUseCandidateArea = (actor: Actor): boolean => !!actor;
+
+// Saving a job: signed in, and the job is open.
+export function canSaveJob(
+  actor: Actor,
+  job: Pick<JobFacts, "status">,
+): boolean {
+  return !!actor && job.status === "ACTIVE";
+}
+
+// A saved-job row belongs to one user; nobody else (admins included) sees
+// or changes another person's saved jobs.
+export function canManageSavedJob(
+  actor: Actor,
+  saved: { userId: string },
+): boolean {
+  return !!actor && actor.userId === saved.userId;
+}

@@ -62,13 +62,14 @@ export async function SearchFilters({
       </div>
       <fieldset className="space-y-2">
         <label className="flex items-center gap-2 text-sm text-jobs-body">
-          <input type="checkbox" name="walkIn" value="1" defaultChecked={params.walkIn} className="size-4 accent-[var(--jobs-primary)]" />
+          <input type="checkbox" name="walkIn" value={params.walkIn === "week" ? "week" : "1"} defaultChecked={!!params.walkIn} className="size-4 accent-[var(--jobs-primary)]" />
           {t("search.walkInOnly")}
         </label>
         <label className="flex items-center gap-2 text-sm text-jobs-body">
           <input type="checkbox" name="foreign" value="1" defaultChecked={params.foreign} className="size-4 accent-[var(--jobs-primary)]" />
           {t("search.foreignOnly")}
         </label>
+        {params.local && <input type="hidden" name="local" value="1" />}
       </fieldset>
       <div>
         <label htmlFor="f-sort" className={label}>{t("search.sort")}</label>

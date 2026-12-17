@@ -4,12 +4,12 @@ import React from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useThemeStore } from "@/store/themeStore";
+import { useDarkMode } from "@/hooks/useDarkMode";
 import { SELL_CTA } from "@/lib/seller-cta";
 
 export default function About() {
   const t = useTranslations("nav");
-  const { isDarkMode } = useThemeStore();
+  const { isDarkMode } = useDarkMode();
   const sellerHref = SELL_CTA.href;
   const sellerLabel = t(SELL_CTA.labelKey);
 

@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { useThemeStore } from "@/store/themeStore";
+import { useDarkMode } from "@/hooks/useDarkMode";
 
 export default function ComplaintsPage() {
-  const { isDarkMode } = useThemeStore();
+  const { isDarkMode } = useDarkMode();
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
