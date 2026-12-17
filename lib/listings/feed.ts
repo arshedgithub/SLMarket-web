@@ -10,7 +10,7 @@ import {
   type Condition,
   type ShopCard,
 } from "@/app/[locale]/(root)/ads/_components/data";
-import { isPerMonth, wasPriceFrom } from "./adView";
+import { priceSuffix, wasPriceFrom } from "./adView";
 import { intlPhone } from "@/lib/phone";
 import { seededHash } from "@/lib/hash";
 import type { NearbyBusiness } from "./recommendations";
@@ -161,7 +161,7 @@ export function toCard(row: FeedRow, now = Date.now()): AdCard {
   }
 
   const price = row.price === null ? 0 : Number(row.price);
-  const perMonth = isPerMonth(details);
+  const suffix = priceSuffix(details, row.subcategoryId);
   const was = row.price === null ? null : wasPriceFrom(row.priceHistory, price);
   const business = row.businessProfile;
   const coupon = row.promotionType === "COUPON" && !!row.promotionDetail;
@@ -192,7 +192,7 @@ export function toCard(row: FeedRow, now = Date.now()): AdCard {
         ? "Free"
         : row.price === null
           ? "Contact for price"
-          : `${rupees(price)}${perMonth ? " / month" : ""}`,
+          : `${rupees(price)}${suffix ? ` ${suffix}` : ""}`,
     originalPriceLabel: was ? rupees(was.price) : undefined,
     image: row.images[0] ?? "",
     photos: row.images.length,

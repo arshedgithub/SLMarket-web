@@ -117,7 +117,15 @@
       "transmission": "கியர் வகை",
       "model": "மாடல்",
       "mileage": "ஓடிய தூரம்",
-      "fuelType": "எரிபொருள் வகை"
+      "fuelType": "எரிபொருள் வகை",
+      "bodyType": "Body type",
+      "bikeType": "Bike type",
+      "vehicleType": "Vehicle type",
+      "partType": "Part type",
+      "fitsVehicle": "Fits",
+      "bicycleType": "Bicycle type",
+      "boatType": "Type",
+      "driver": "Driver"
     },
     "property": {
       "propertyType": "சொத்து வகை",
@@ -125,7 +133,10 @@
       "bathrooms": "குளியலறைகள்",
       "furnished": "மரச்சாமான் நிலை",
       "listingType": "விற்பனை அல்லது வாடகை",
-      "furnishing": "தளபாடங்கள்"
+      "furnishing": "தளபாடங்கள்",
+      "landSize": "Land size",
+      "landType": "Land type",
+      "bathroom": "Bathroom"
     },
     "electronics": {
       "brand": "பிராண்ட்",

@@ -15,7 +15,7 @@ import {
 import { useOutsideClick } from "@/hooks/useOutsideClick";
 import {
   ALL_DISTRICTS,
-  CATEGORY_FILTER_FIELDS,
+  filterFieldsFor,
   CONDITION_VALUES,
   DEAL_VALUES,
   PRICE_PRESETS,
@@ -326,16 +326,18 @@ function DealsFields({
 
 function ExtraFields({
   categoryId,
+  subcategoryId,
   value,
   onChange,
 }: {
   categoryId: string | null;
+  subcategoryId?: string | null;
   value: Record<string, string>;
   onChange: (key: string, v: string | null) => void;
 }) {
   const t = useTranslations("listings");
-  const fields = categoryId ? CATEGORY_FILTER_FIELDS[categoryId] : undefined;
-  if (!fields || fields.length === 0) return null;
+  const fields = filterFieldsFor(categoryId, subcategoryId);
+  if (fields.length === 0) return null;
 
   return (
     <div className="space-y-4">
@@ -373,6 +375,7 @@ export function FiltersSheet({
   filters,
   onFiltersChange,
   categoryId,
+  subcategoryId,
   categoryName,
   resultsCount,
   sections,
@@ -382,6 +385,7 @@ export function FiltersSheet({
   filters: FiltersState;
   onFiltersChange: (next: FiltersState) => void;
   categoryId: string | null;
+  subcategoryId?: string | null;
   categoryName: string;
   resultsCount: number;
   sections: Array<
@@ -393,9 +397,7 @@ export function FiltersSheet({
 
   const has = (s: (typeof sections)[number]) => sections.includes(s);
   const hasExtra =
-    has("extra") &&
-    categoryId &&
-    (CATEGORY_FILTER_FIELDS[categoryId]?.length ?? 0) > 0;
+    has("extra") && filterFieldsFor(categoryId, subcategoryId).length > 0;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center">
@@ -459,6 +461,7 @@ export function FiltersSheet({
           {hasExtra && (
             <ExtraFields
               categoryId={categoryId}
+              subcategoryId={subcategoryId}
               value={filters.extra}
               onChange={(key, v) => {
                 const extra = { ...filters.extra };
@@ -550,6 +553,7 @@ export function FilterBar({
   filters,
   onFiltersChange,
   categoryId,
+  subcategoryId,
   categoryName,
   resultsCount,
   onClearAll,
@@ -561,6 +565,8 @@ export function FilterBar({
   filters: FiltersState;
   onFiltersChange: (next: FiltersState) => void;
   categoryId: string | null;
+  // The page's subcategory, for its own filters (data.ts filterFieldsFor).
+  subcategoryId?: string | null;
   categoryName: string;
   resultsCount: number;
   onClearAll: () => void;
@@ -575,8 +581,7 @@ export function FilterBar({
   const t = useTranslations("listings");
   const [sheetOpen, setSheetOpen] = useState(false);
   const activeCount = activeFilterCount(filters);
-  const hasExtraFields =
-    categoryId && (CATEGORY_FILTER_FIELDS[categoryId]?.length ?? 0) > 0;
+  const hasExtraFields = filterFieldsFor(categoryId, subcategoryId).length > 0;
 
   // No "category" entry here — the category row above already shows the
   // active category with its own way back to "All", so a second removable
@@ -841,6 +846,7 @@ export function FilterBar({
         filters={filters}
         onFiltersChange={onFiltersChange}
         categoryId={categoryId}
+        subcategoryId={subcategoryId}
         categoryName={categoryName}
         resultsCount={resultsCount}
         sections={[

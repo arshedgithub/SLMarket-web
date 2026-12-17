@@ -270,3 +270,238 @@ export const CATEGORY_FILTER_FIELDS: Record<string, CategoryFieldDef[]> = {
     },
   ],
 };
+
+const YEAR: CategoryFieldDef = {
+  key: "year",
+  match: "range",
+  options: ["2020 or newer", "2015 to 2019", "2010 to 2014", "Before 2010"],
+};
+const MILEAGE: CategoryFieldDef = {
+  key: "mileage",
+  match: "range",
+  options: ["Under 50,000 km", "50,000 to 100,000 km", "Over 100,000 km"],
+};
+const BEDROOMS: CategoryFieldDef = {
+  key: "bedrooms",
+  match: "range",
+  options: ["1", "2", "3", "4+"],
+};
+const FURNISHING: CategoryFieldDef = {
+  key: "furnishing",
+  match: "exact",
+  options: ["Furnished", "Semi-furnished", "Unfurnished"],
+};
+const SELL_OR_RENT: CategoryFieldDef = {
+  key: "listingType",
+  match: "exact",
+  options: ["Sell", "Rent out"],
+};
+
+// Filters for one subcategory of the open categories, matching its own
+// fields (config/const/listingFields.ts SUBCATEGORY_FIELDS).
+// "<category>/<subcategory>"; others use CATEGORY_FILTER_FIELDS.
+export const SUBCATEGORY_FILTER_FIELDS: Record<string, CategoryFieldDef[]> = {
+  "vehicles/cars": [
+    {
+      key: "brand",
+      match: "exact",
+      options: [
+        "Toyota",
+        "Honda",
+        "Suzuki",
+        "Nissan",
+        "Mitsubishi",
+        "Mazda",
+        "Hyundai",
+        "Kia",
+        "Perodua",
+        "Micro",
+      ],
+    },
+    { key: "model", match: "text", options: [] },
+    YEAR,
+    MILEAGE,
+    {
+      key: "fuelType",
+      match: "exact",
+      options: ["Petrol", "Diesel", "Hybrid", "Electric"],
+    },
+    {
+      key: "transmission",
+      match: "exact",
+      options: ["Automatic", "Manual", "Tiptronic"],
+    },
+    {
+      key: "bodyType",
+      match: "exact",
+      options: ["Sedan", "Hatchback", "SUV", "Station wagon", "Crew cab"],
+    },
+  ],
+  "vehicles/motorbikes": [
+    {
+      key: "brand",
+      match: "exact",
+      options: ["Honda", "Bajaj", "Yamaha", "TVS", "Hero", "Suzuki"],
+    },
+    { key: "model", match: "text", options: [] },
+    YEAR,
+    MILEAGE,
+    {
+      key: "bikeType",
+      match: "exact",
+      options: ["Scooter", "Commuter", "Sports", "Off-road", "Cruiser"],
+    },
+  ],
+  "vehicles/three-wheelers": [
+    { key: "brand", match: "exact", options: ["Bajaj", "TVS", "Piaggio"] },
+    YEAR,
+    MILEAGE,
+    {
+      key: "fuelType",
+      match: "exact",
+      options: ["Petrol", "Diesel", "Electric"],
+    },
+  ],
+  "vehicles/vans-lorries": [
+    {
+      key: "vehicleType",
+      match: "exact",
+      options: ["Van", "Lorry", "Bus", "Tipper", "Pickup"],
+    },
+    {
+      key: "brand",
+      match: "exact",
+      options: ["Toyota", "Isuzu", "Tata", "Mitsubishi", "Nissan", "Mahindra"],
+    },
+    YEAR,
+    MILEAGE,
+    {
+      key: "fuelType",
+      match: "exact",
+      options: ["Diesel", "Petrol", "Hybrid", "Electric"],
+    },
+  ],
+  "vehicles/auto-parts": [
+    {
+      key: "partType",
+      match: "exact",
+      options: [
+        "Engine & parts",
+        "Body parts",
+        "Tyres & wheels",
+        "Batteries",
+        "Lights",
+        "Audio & electronics",
+        "Interior",
+        "Accessories",
+        "Tools",
+      ],
+    },
+    { key: "fitsVehicle", match: "text", options: [] },
+  ],
+  "vehicles/bicycles": [
+    {
+      key: "bicycleType",
+      match: "exact",
+      options: ["Mountain", "Road", "Hybrid", "Kids", "BMX", "Electric"],
+    },
+  ],
+  "vehicles/boats": [
+    {
+      key: "boatType",
+      match: "exact",
+      options: [
+        "Fishing boat",
+        "Speed boat",
+        "Canoe or kayak",
+        "Outboard engine",
+      ],
+    },
+  ],
+  "vehicles/rentals": [
+    {
+      key: "vehicleType",
+      match: "exact",
+      options: ["Car", "Van", "Bus", "Three wheeler", "Motorbike", "Lorry"],
+    },
+    {
+      key: "driver",
+      match: "exact",
+      options: ["With driver", "Self drive", "Either"],
+    },
+  ],
+  "property/houses-sale": [
+    BEDROOMS,
+    {
+      key: "landSize",
+      match: "range",
+      options: ["Under 10 perches", "10 to 20 perches", "Over 20 perches"],
+    },
+  ],
+  "property/land-sale": [
+    {
+      key: "landSize",
+      match: "range",
+      options: [
+        "Under 10 perches",
+        "10 to 20 perches",
+        "21 to 80 perches",
+        "Over 80 perches",
+      ],
+    },
+    {
+      key: "landType",
+      match: "exact",
+      options: [
+        "Residential",
+        "Commercial",
+        "Agricultural",
+        "Estate",
+        "Beachfront",
+      ],
+    },
+  ],
+  "property/apartments": [SELL_OR_RENT, BEDROOMS, FURNISHING],
+  "property/houses-rent": [BEDROOMS, FURNISHING],
+  "property/commercial": [
+    SELL_OR_RENT,
+    {
+      key: "propertyType",
+      match: "exact",
+      options: [
+        "Shop",
+        "Office",
+        "Warehouse",
+        "Building",
+        "Hotel or guest house",
+      ],
+    },
+  ],
+  "property/rooms-annexes": [
+    { key: "propertyType", match: "exact", options: ["Room", "Annex"] },
+    { key: "bathroom", match: "exact", options: ["Attached", "Shared"] },
+    FURNISHING,
+  ],
+  "property/holiday": [
+    {
+      key: "propertyType",
+      match: "exact",
+      options: ["Villa", "Bungalow", "Apartment", "Room", "Cabana"],
+    },
+    BEDROOMS,
+  ],
+};
+
+// The filters for a listings page: its subcategory's own, else its
+// category's.
+export function filterFieldsFor(
+  categoryId: string | null,
+  subcategoryId?: string | null,
+): CategoryFieldDef[] {
+  if (!categoryId) return [];
+  if (subcategoryId) {
+    const own = SUBCATEGORY_FILTER_FIELDS[`${categoryId}/${subcategoryId}`];
+    if (own) return own;
+  }
+  return CATEGORY_FILTER_FIELDS[categoryId] ?? [];
+}

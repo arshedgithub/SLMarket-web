@@ -117,7 +117,15 @@
       "transmission": "ගියර් වර්ගය",
       "model": "මාදිලිය",
       "mileage": "ධාවන දුර",
-      "fuelType": "ඉන්ධන වර්ගය"
+      "fuelType": "ඉන්ධන වර්ගය",
+      "bodyType": "Body type",
+      "bikeType": "Bike type",
+      "vehicleType": "Vehicle type",
+      "partType": "Part type",
+      "fitsVehicle": "Fits",
+      "bicycleType": "Bicycle type",
+      "boatType": "Type",
+      "driver": "Driver"
     },
     "property": {
       "propertyType": "දේපළ වර්ගය",
@@ -125,7 +133,10 @@
       "bathrooms": "නාන කාමර",
       "furnished": "ගෘහභාණ්ඩ තත්වය",
       "listingType": "විකිණීමට හෝ කුලියට",
-      "furnishing": "ගෘහ භාණ්ඩ"
+      "furnishing": "ගෘහ භාණ්ඩ",
+      "landSize": "Land size",
+      "landType": "Land type",
+      "bathroom": "Bathroom"
     },
     "electronics": {
       "brand": "වෙළඳ නාමය",

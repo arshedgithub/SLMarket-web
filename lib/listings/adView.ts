@@ -33,6 +33,8 @@ export type AdView = {
   currency: string;
   priceRange: string | null; // shown as is (salary ranges)
   perMonth: boolean;
+  // "/ month", "/ day", "/ night", "/ perch" or "" (priceSuffix).
+  priceSuffix: string;
   negotiable: boolean;
   // A genuine drop: below the lowest price of the 30 days before it.
   wasPrice: { price: number; since: Date | null } | null;
@@ -64,6 +66,31 @@ export type AdView = {
 // page both read this).
 export const isPerMonth = (details: Record<string, string>) =>
   details.listingType === "Rent out" || details.salaryPeriod === "Per month";
+
+// Subcategories that are always rented by the month.
+const MONTHLY_SUBCATEGORIES = new Set(["houses-rent", "rooms-annexes"]);
+const PRICE_UNITS: Record<string, string> = {
+  "Per day": "/ day",
+  "Per week": "/ week",
+  "Per month": "/ month",
+  "Per night": "/ night",
+  "Per km": "/ km",
+  "Per perch": "/ perch",
+  "Per acre": "/ acre",
+};
+
+// What the price is per, after the amount: "/ month", "/ day", "/ perch"
+// (the seller's "Price is" detail, else rentals by the month), or "".
+export function priceSuffix(
+  details: Record<string, string>,
+  subcategoryId = "",
+): string {
+  const unit = PRICE_UNITS[details.priceUnit ?? ""];
+  if (unit) return unit;
+  if (isPerMonth(details) || MONTHLY_SUBCATEGORIES.has(subcategoryId))
+    return "/ month";
+  return "";
+}
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const STATUS: Record<string, AdStatus | undefined> = {
@@ -201,6 +228,7 @@ async function fromDatabase(slug: string): Promise<AdView | null> {
     currency: row.currency,
     priceRange: null,
     perMonth: isPerMonth(attributes),
+    priceSuffix: priceSuffix(attributes, row.subcategoryId),
     negotiable: row.negotiable,
     wasPrice: wasPriceFrom(row.priceHistory, price),
     promotionDetail: row.promotionType !== "NONE" ? row.promotionDetail : null,
