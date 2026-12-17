@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { withTimeout } from "@/lib/business/dbGuard";
-import { categories } from "@/config/const/navLinks";
+import { categories, LAUNCH_CATEGORY_IDS } from "@/config/const/navLinks";
+import { jobsEnabled } from "@/lib/flags";
 import type { BusinessHighlight } from "@/lib/business/highlights";
 import {
   locationDistrict,
@@ -69,11 +70,19 @@ const rupees = (n: number) => `Rs. ${n.toLocaleString("en-US")}`;
 
 export type FeedRow = Awaited<ReturnType<typeof queryAds>>[number];
 
+// The categories whose ads are browsable: the open ones (navLinks.ts
+// LAUNCH_CATEGORY_IDS). While the jobs site is on, jobs come from there
+// (real vacancies), so old marketplace job ads are left out.
+export function feedCategoryIds(jobsSiteOn = jobsEnabled()): string[] {
+  return LAUNCH_CATEGORY_IDS.filter((id) => !(jobsSiteOn && id === "jobs"));
+}
+
 // Live and reserved ads that have not expired, from active businesses or
-// private sellers.
+// private sellers, in a browsable category.
 export function feedWhere(now = new Date()) {
   return {
     status: { in: ["ACTIVE" as const, "RESERVED" as const] },
+    categoryId: { in: feedCategoryIds() },
     AND: [
       {
         OR: [

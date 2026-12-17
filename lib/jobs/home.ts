@@ -203,8 +203,7 @@ export const getOverseasCountries = cache(async (now = new Date()) => {
 // ─── Collections ─────────────────────────────────────────────────────────────
 
 export type CollectionItems =
-  | { kind: "jobs"; jobs: JobCardData[] }
-  | { kind: "gov"; items: GovRow[] };
+  { kind: "jobs"; jobs: JobCardData[] } | { kind: "gov"; items: GovRow[] };
 
 export async function getCollectionItems(
   c: CollectionDef,
@@ -244,4 +243,10 @@ export async function getMarketplaceJobs(
     take,
     select: cardSelect,
   });
+}
+
+// How many jobs are live: the Jobs count on the marketplace home grid and
+// category chips (their ads come from here while the jobs site is on).
+export function countLiveJobs(now = new Date()): Promise<number> {
+  return db.jobPosting.count({ where: live(now) });
 }

@@ -590,6 +590,28 @@ export const categories: Category[] = categoryData.map((category) => ({
   })),
 }));
 
+/*
+ * The categories open at launch. The others are "coming soon": no new ads
+ * (the post-ad picker greys them out and the API refuses them) and no
+ * browsing (home, menus, category lists, feeds, sitemap). Their existing
+ * ads still open by direct link, and businesses keep their category.
+ * Add an id here to open a category.
+ */
+export const LAUNCH_CATEGORY_IDS: readonly string[] = [
+  "vehicles",
+  "property",
+  "jobs",
+];
+
+export function isCategoryOpen(id: string): boolean {
+  return LAUNCH_CATEGORY_IDS.includes(id);
+}
+
+// What people can browse: the open categories, in taxonomy order.
+export const browseCategories: Category[] = categories.filter((c) =>
+  isCategoryOpen(c.id),
+);
+
 export const featuredLinks = [
   {
     title: "Popular",

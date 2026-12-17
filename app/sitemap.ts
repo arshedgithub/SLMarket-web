@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { routing } from "@/i18n/routing";
-import { categories } from "@/config/const/navLinks";
+import { browseCategories } from "@/config/const/navLinks";
 import { directorySitemapPaths } from "@/lib/business/directory/seo";
 
 export const dynamic = "force-dynamic";
@@ -80,7 +80,7 @@ const staticHubs: MetadataRoute.Sitemap = [
   // Every category and subcategory is a real, crawlable landing page (e.g.
   // "/ads/vehicles/cars") — this is where a classifieds site earns
   // long-tail search traffic, so each one gets its own sitemap entry.
-  ...categories.flatMap((category) => [
+  ...browseCategories.flatMap((category) => [
     ...localizedUrls(`/ads/${category.id}`, {
       priority: 0.85,
       changeFrequency: "hourly",

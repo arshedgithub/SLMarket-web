@@ -18,8 +18,8 @@ import { employerName } from "@/lib/jobs/card";
 
 // ?src= on every link, so the jobs site can count visits from here.
 const SRC = "slmarket-home";
-const withSrc = (url: string) =>
-  `${url}${url.includes("?") ? "&" : "?"}src=${SRC}`;
+export const withSrc = (url: string, src = SRC) =>
+  `${url}${url.includes("?") ? "&" : "?"}src=${src}`;
 
 /*
  * The newest jobs on the slmarket.lk home page. Every card opens the job on
@@ -72,14 +72,18 @@ export async function MarketJobs({ locale }: { locale: string }) {
   );
 }
 
-async function MarketJobCard({
+// One job, opening on jobs.slmarket.lk. Also used by the marketplace Jobs
+// category (ads/_components/JobsCategoryPage.tsx) with its own src.
+export async function MarketJobCard({
   job,
   locale,
   now,
+  src = SRC,
 }: {
   job: JobCardData;
   locale: string;
   now: Date;
+  src?: string;
 }) {
   const tj = await getTranslations({ locale, namespace: "jobs" });
   const t = await getTranslations({ locale, namespace: "home.jobs" });
@@ -90,7 +94,7 @@ async function MarketJobCard({
     ? (overseasRowText(job, locale).destination ??
       formatPlace(job.city, job.district))
     : formatPlace(job.city, job.district);
-  const href = withSrc(jobsUrl(jobPath(job), locale));
+  const href = withSrc(jobsUrl(jobPath(job), locale), src);
 
   return (
     <article className="group relative flex h-full min-w-0 flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-cyan-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-900">

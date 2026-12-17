@@ -1,8 +1,13 @@
 import { Suspense } from "react";
+import { jobsEnabled } from "@/lib/flags";
+import { countLiveJobs } from "@/lib/jobs/home";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { categories as categoryConfig } from "@/config/const/navLinks";
+import {
+  browseCategories,
+  categories as categoryConfig,
+} from "@/config/const/navLinks";
 import { localeAlternates } from "@/lib/seo/hreflang";
 import { ListingsExperience, type CategoryOption } from "./ListingsExperience";
 import { DEAL_ROUTE_TYPES, type DealRouteType } from "./dealRoutes";
@@ -119,7 +124,7 @@ export async function ListingsPageShell({
 
   const tCat = await getTranslations({ locale, namespace: "categories" });
 
-  const categories: CategoryOption[] = categoryConfig.map((category) => ({
+  const categories: CategoryOption[] = browseCategories.map((category) => ({
     id: category.id,
     name: tCat(`${category.id}.name`),
     iconName: category.icon,
@@ -136,6 +141,10 @@ export async function ListingsPageShell({
     headers(),
   ]);
   const stats = feedStats(ads);
+  // Jobs are real vacancies from the jobs site while it is on (their old
+  // marketplace ads are not in the feed), so the Jobs tile counts those.
+  if (jobsEnabled())
+    stats.byCategory.jobs = await countLiveJobs().catch(() => 0);
   const origin = resolveOrigin({
     gps: decodeURIComponent(jar.get(GPS_COOKIE)?.value ?? ""),
     chosen: decodeURIComponent(jar.get(PLACE_COOKIE)?.value ?? ""),
