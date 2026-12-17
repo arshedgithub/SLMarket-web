@@ -80,6 +80,7 @@ before migrations run on the production database.
 | Variable | `VERCEL_ORG_ID`                   | `orgId` from `.vercel/project.json`      |
 | Variable | `VERCEL_PROJECT_ID`               | `projectId` from `.vercel/project.json`  |
 | Variable | `DEV_DOMAIN`                      | optional, e.g. `dev.slmarket.lk`         |
+| Variable | `DEV_JOBS_DOMAIN`                 | optional, jobs site on dev, e.g. `slmarket-jobs-dev.vercel.app` (same as Vercel Preview `JOBS_HOST`) |
 
 ### 4. GitHub: branch protection (Settings → Rules → Rulesets)
 
