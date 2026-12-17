@@ -140,7 +140,7 @@ export function JobsHeader({
             condensed ? "visible opacity-100" : "invisible opacity-0"
           } transition-opacity motion-reduce:transition-none`}
         >
-          <label className="flex h-10 max-w-sm items-center gap-2 rounded-[10px] border border-jobs-border bg-jobs-bg px-3 focus-within:border-jobs-primary">
+          <label className="jobs-field flex h-10 max-w-sm items-center gap-2 rounded-[10px] border border-jobs-border bg-jobs-bg px-3 focus-within:border-jobs-primary">
             <Search aria-hidden className="size-4 shrink-0 text-jobs-muted" />
             <span className="sr-only">{t("searchLabel")}</span>
             <input

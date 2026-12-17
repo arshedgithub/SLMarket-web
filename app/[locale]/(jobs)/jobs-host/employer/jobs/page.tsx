@@ -10,6 +10,8 @@ import {
   jobPath,
 } from "@/lib/jobs/routes";
 import { formatShortDate } from "@/lib/jobs/format";
+import { canExtend, deletesOn } from "@/lib/jobs/lifecycle";
+import { MAX_OPEN_DAYS } from "@/lib/jobs/postingSchema";
 import { EmployerJobActions } from "@/components/jobs/post/EmployerJobActions";
 import { requireViewer } from "../../me/_shared";
 
@@ -23,6 +25,12 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 const DONE = ["live", "pending", "saved", "savedPending"] as const;
+
+// yyyy-mm-dd in Sri Lanka time, `days` from now (date picker bounds).
+const slDay = (now: Date, days: number) =>
+  new Date(now.getTime() + days * 86_400_000 + 5.5 * 3_600_000)
+    .toISOString()
+    .slice(0, 10);
 
 export default async function EmployerJobsPage({
   params,
@@ -42,6 +50,7 @@ export default async function EmployerJobsPage({
     searchParams,
   ]);
   const done = DONE.find((d) => d === sp.done);
+  const now = new Date();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
@@ -92,6 +101,13 @@ export default async function EmployerJobsPage({
                       ? ` · ${t("closesOn", { date: formatShortDate(j.closingDate, loc) })}`
                       : ""}
                   </p>
+                  {deletesOn(j) && (
+                    <p className="mt-1 text-sm font-medium text-jobs-walkin">
+                      {t("deletesOn", {
+                        date: formatShortDate(deletesOn(j)!, loc),
+                      })}
+                    </p>
+                  )}
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASS[j.status] ?? "bg-jobs-bg text-jobs-muted"}`}
@@ -123,8 +139,18 @@ export default async function EmployerJobsPage({
                 )}
                 <EmployerJobActions
                   id={j.id}
-                  status={j.status}
-                  labels={{ close: t("close"), repost: t("repost") }}
+                  open={j.status === "ACTIVE" || j.status === "PENDING_REVIEW"}
+                  extendable={canExtend(j, now)}
+                  minDate={slDay(now, 1)}
+                  maxDate={slDay(now, MAX_OPEN_DAYS)}
+                  labels={{
+                    close: t("close"),
+                    extend: t("extend"),
+                    reopen: t("reopen"),
+                    newDate: t("newDate"),
+                    save: t("saveDate"),
+                    cancel: t("cancel"),
+                  }}
                 />
               </div>
             </li>

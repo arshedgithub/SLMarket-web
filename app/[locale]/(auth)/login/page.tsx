@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { authReturnPathFromUrl } from "@/lib/auth/returnTo";
 import { useRouter, Link } from "@/i18n/navigation";
 import { signIn, getSession } from "next-auth/react";
 import Image from "next/image";
@@ -18,8 +19,7 @@ import { colors } from "@/lib/theme/colors";
 // (the proxy.ts middleware redirect). Read both so neither path silently
 // drops the user's intended destination.
 function getRedirectTarget(): string | null {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("next") ?? params.get("callbackUrl");
+  return authReturnPathFromUrl();
 }
 
 export default function LoginPage() {

@@ -78,7 +78,7 @@ export type PostJobValue = {
   category: string;
   employmentType: JobEmploymentType;
   workMode: JobWorkMode;
-  experienceLevel: JobExperienceLevel;
+  experienceLevel: JobExperienceLevel | ""; // "" = not specified
   vacancies: string;
   district: string;
   city: string;
@@ -115,7 +115,7 @@ export const emptyPostJob = (businessProfileId = ""): PostJobValue => ({
   category: "",
   employmentType: "FULL_TIME",
   workMode: "ONSITE",
-  experienceLevel: "NONE",
+  experienceLevel: "",
   vacancies: "1",
   district: "",
   city: "",
@@ -168,9 +168,9 @@ export function toPayload(v: PostJobValue) {
     category: v.category,
     employmentType: v.employmentType,
     workMode: v.workMode,
-    experienceLevel: v.experienceLevel,
+    experienceLevel: v.experienceLevel || null,
     vacancies: int(v.vacancies) ?? 1,
-    district: v.district,
+    district: v.district || null,
     city: orNull(v.city),
     isForeignEmployment: foreign,
     destinationCountry: foreign ? orNull(v.destinationCountry) : null,
@@ -216,9 +216,9 @@ export function fromJob(job: {
   category: string;
   employmentType: JobEmploymentType;
   workMode: JobWorkMode;
-  experienceLevel: JobExperienceLevel;
+  experienceLevel: JobExperienceLevel | null;
   vacancies: number;
-  district: string;
+  district: string | null;
   city: string | null;
   isForeignEmployment: boolean;
   destinationCountry: string | null;
@@ -252,9 +252,9 @@ export function fromJob(job: {
     category: job.category,
     employmentType: job.employmentType,
     workMode: job.workMode,
-    experienceLevel: job.experienceLevel,
+    experienceLevel: job.experienceLevel ?? "",
     vacancies: String(job.vacancies),
-    district: job.district,
+    district: job.district ?? "",
     city: job.city ?? "",
     isForeignEmployment: job.isForeignEmployment,
     destinationCountry: job.destinationCountry ?? "",

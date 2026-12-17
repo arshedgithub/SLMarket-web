@@ -25,6 +25,7 @@ import {
   formatPostedAgo,
   formatSalary,
   formatShortDate,
+  formatPlace,
 } from "@/lib/jobs/format";
 import { isJobBenefit, benefitLabelKey } from "@/lib/jobs/taxonomy";
 import { ApplyButtons } from "@/components/jobs/ApplyPanel";
@@ -77,14 +78,17 @@ export default async function JobPage({ params }: Props) {
   });
   const salary = formatSalary(job, salaryWords(t));
   const open = isOpen(job);
-  const place = job.city ? `${job.city}, ${job.district}` : job.district;
+  const place = formatPlace(job.city, job.district);
 
   const facts: [string, string | null][] = [
     [t("job.salary"), salary],
     [t("job.type"), t(`types.${job.employmentType}`)],
     [t("job.mode"), t(`modes.${job.workMode}`)],
     [t("job.location"), place],
-    [t("job.experience"), t(`experience.${job.experienceLevel}`)],
+    [
+      t("job.experience"),
+      job.experienceLevel ? t(`experience.${job.experienceLevel}`) : null,
+    ],
     [t("job.education"), job.education],
     [t("job.languages"), job.languages.join(", ") || null],
     [t("job.shift"), job.shiftDetails],

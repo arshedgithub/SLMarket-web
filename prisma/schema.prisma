@@ -1029,7 +1029,7 @@ model JobPosting {
   subcategory                String?
   employmentType             JobEmploymentType
   workMode                   JobWorkMode              @default(ONSITE)
-  district                   String
+  district                   String? // null: remote or overseas, no Sri Lanka district
   city                       String?
   latitude                   Float?
   longitude                  Float?
@@ -1039,7 +1039,7 @@ model JobPosting {
   salaryCurrency             String                   @default("LKR") // ISO 4217
   salaryPeriod               JobSalaryPeriod          @default(MONTH)
   salaryVisible              Boolean                  @default(true)
-  experienceLevel            JobExperienceLevel       @default(NONE)
+  experienceLevel            JobExperienceLevel?      @default(NONE) // null: not specified
   education                  String?
   languages                  String[]                 @default([])
   shiftDetails               String?
@@ -1063,6 +1063,7 @@ model JobPosting {
   destinationCountry         String? // ISO 3166-1 alpha-2, e.g. "AE"
   destinationCity            String?
   closingDate                DateTime?
+  endedAt                    DateTime? // closed or expired at; deleted 7 days later (lib/jobs/lifecycle.ts)
   // Curated listings (sourceType CURATED). companyName is shown when there
   // is no business profile. No logos and no phone numbers, ever.
   sourceType                 JobSourceType            @default(EMPLOYER)

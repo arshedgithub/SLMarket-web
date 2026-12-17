@@ -29,7 +29,7 @@ describe("weekly curated cron", () => {
         status: "ACTIVE",
         closingDate: { lt: NOW },
       },
-      data: { status: "EXPIRED" },
+      data: { status: "EXPIRED", endedAt: NOW },
     });
   });
 

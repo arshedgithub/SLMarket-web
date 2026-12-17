@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { authReturnPathFromUrl } from "@/lib/auth/returnTo";
 import { Link } from "@/i18n/navigation";
 
 /*
@@ -14,8 +15,7 @@ export function AuthTabs({ active }: { active: "signIn" | "register" }) {
   const [next, setNext] = useState("");
 
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    const target = p.get("next") ?? p.get("callbackUrl");
+    const target = authReturnPathFromUrl();
     if (target) setNext(`next=${encodeURIComponent(target)}`);
   }, []);
 

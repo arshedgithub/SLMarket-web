@@ -40,7 +40,7 @@ export async function JobsHero({ locale }: { locale: string }) {
           role="search"
           className="mt-4 grid max-w-3xl grid-cols-[1fr_auto] gap-1.5 rounded-xl bg-white p-1.5 shadow-[0_8px_24px_rgba(2,12,27,0.25)] md:mt-5 md:grid-cols-[1fr_13rem_auto]"
         >
-          <label className="col-span-2 flex min-h-12 items-center gap-2 rounded-[10px] px-3 focus-within:ring-2 focus-within:ring-[#0e7490] md:col-span-1">
+          <label className="jobs-field col-span-2 flex min-h-12 items-center gap-2 rounded-[10px] px-3 focus-within:ring-2 focus-within:ring-[#0e7490] md:col-span-1">
             <Search aria-hidden className="size-5 shrink-0 text-slate-500" />
             <span className="sr-only">{t("hero.whatLabel")}</span>
             <input
@@ -52,7 +52,7 @@ export async function JobsHero({ locale }: { locale: string }) {
               className="h-12 w-full min-w-0 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-500"
             />
           </label>
-          <label className="relative flex min-h-12 items-center gap-2 rounded-[10px] bg-slate-50 px-3 focus-within:ring-2 focus-within:ring-[#0e7490] md:rounded-none md:border-l md:border-slate-200 md:bg-transparent">
+          <label className="jobs-field relative flex min-h-12 items-center gap-2 rounded-[10px] bg-slate-50 px-3 focus-within:ring-2 focus-within:ring-[#0e7490] md:rounded-none md:border-l md:border-slate-200 md:bg-transparent">
             <MapPin aria-hidden className="size-5 shrink-0 text-slate-500" />
             <span className="sr-only">{t("hero.whereLabel")}</span>
             <select

@@ -103,6 +103,7 @@ export function PostJobForm({
   const set = <K extends keyof PostJobValue>(k: K, value: PostJobValue[K]) =>
     setV((s) => ({ ...s, [k]: value }));
   const index = STEPS.indexOf(step);
+  const districtOptional = v.workMode === "REMOTE" || v.isForeignEmployment;
   const countryName = useMemo(() => {
     try {
       const dn = new Intl.DisplayNames([locale], { type: "region" });
@@ -298,6 +299,7 @@ export function PostJobForm({
               }
               className={input}
             >
+              <option value="">{tp("notSpecified")}</option>
               {(
                 [
                   "NONE",
@@ -332,14 +334,16 @@ export function PostJobForm({
     where: (
       <>
         <label className={labelCls}>
-          {tp("district")}
+          {districtOptional ? tp("districtOptional") : tp("district")}
           <select
-            required
+            required={!districtOptional}
             value={v.district}
             onChange={(e) => set("district", e.target.value)}
             className={input}
           >
-            <option value="">{tp("choose")}</option>
+            <option value="">
+              {districtOptional ? tp("anywhere") : tp("choose")}
+            </option>
             {districts.map((d) => (
               <option key={d}>{d}</option>
             ))}
@@ -520,6 +524,7 @@ export function PostJobForm({
             onChange={(e) => set("responsibilities", e.target.value)}
             className={input}
           />
+          <span className={helpCls}>{tp("responsibilitiesHelp")}</span>
           {err("responsibilities")}
         </label>
         <label className={labelCls}>
@@ -530,6 +535,7 @@ export function PostJobForm({
             onChange={(e) => set("requirements", e.target.value)}
             className={input}
           />
+          <span className={helpCls}>{tp("requirementsHelp")}</span>
           {err("requirements")}
         </label>
         <label className={labelCls}>
@@ -539,6 +545,7 @@ export function PostJobForm({
             onChange={(e) => set("skills", e.target.value)}
             className={input}
           />
+          <span className={helpCls}>{tp("skillsHelp")}</span>
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelCls}>
@@ -610,6 +617,7 @@ export function PostJobForm({
                 placeholder="https://"
                 className={input}
               />
+              <span className={helpCls}>{tp("externalHelp")}</span>
               {err("externalUrl")}
             </label>
           )}

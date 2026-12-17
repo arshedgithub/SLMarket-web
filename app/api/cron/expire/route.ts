@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/utils/escape-html";
 import { jobsEnabled } from "@/lib/flags";
-import { expireJobs } from "@/lib/jobs/posting";
+import { expireJobs, purgeEndedJobs } from "@/lib/jobs/posting";
 
 // Runs daily via cron-job.org
 // Protected by x-cron-secret header
@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
     expiredSubscriptions: 0,
     renewalReminders: 0,
     expiredJobs: 0,
+    deletedJobs: 0,
   };
 
   // ── 1. Expire listings past their expiresAt date ───────────────────────────
@@ -31,7 +32,11 @@ export async function GET(req: NextRequest) {
   results.expiredListings = expiredListings.count;
 
   // ── 1b. Jobs past their closing date (jobs.slmarket.lk) ───────────────────
-  if (jobsEnabled()) results.expiredJobs = await expireJobs(now);
+  // and jobs that ended more than a week ago (lib/jobs/lifecycle.ts).
+  if (jobsEnabled()) {
+    results.expiredJobs = await expireJobs(now);
+    results.deletedJobs = await purgeEndedJobs(now);
+  }
 
   // ── 2. Downgrade business plans past their period end ─────────────────────
   const expiredSubs = await db.businessSubscription.findMany({

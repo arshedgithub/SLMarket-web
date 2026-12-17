@@ -45,9 +45,9 @@ export const locationCookieValue = (p: LatLng) =>
 // would mean nothing (same district as the chosen one, overseas, unknown).
 export function jobDistanceKm(
   origin: Origin | null,
-  job: { district: string; isForeignEmployment?: boolean },
+  job: { district: string | null; isForeignEmployment?: boolean },
 ): number | null {
-  if (!origin || job.isForeignEmployment) return null;
+  if (!origin || job.isForeignEmployment || !job.district) return null;
   if (origin.district && origin.district === job.district) return null;
   const centre = DISTRICT_CENTRES[job.district];
   if (!centre) return null;

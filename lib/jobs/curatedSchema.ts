@@ -92,10 +92,20 @@ export const curatedJobSchema = z
     category: z.string().refine(isJobCategory, "Choose a category."),
     employmentType: z.enum(EMPLOYMENT),
     workMode: z.enum(WORK_MODES).default("ONSITE"),
-    experienceLevel: z.enum(EXPERIENCE).default("NONE"),
+    // Empty means "not specified".
+    experienceLevel: z
+      .enum(EXPERIENCE)
+      .or(z.literal(""))
+      .nullable()
+      .default(null)
+      .transform((v) => v || null),
+    // Optional for remote jobs only.
     district: z
       .string()
-      .refine((d) => DISTRICTS.includes(d), "Choose a district."),
+      .nullable()
+      .default(null)
+      .transform((d) => d || null)
+      .refine((d) => d === null || DISTRICTS.includes(d), "Choose a district."),
     city: optional(80),
     salaryMin: z.number().int().positive().optional().nullable(),
     salaryMax: z.number().int().positive().optional().nullable(),
@@ -123,6 +133,12 @@ export const curatedJobSchema = z
       .nullable(),
   })
   .superRefine((v, ctx) => {
+    if (!v.district && v.workMode !== "REMOTE")
+      ctx.addIssue({
+        code: "custom",
+        path: ["district"],
+        message: "Choose a district (only remote jobs can leave it out).",
+      });
     if (v.salaryMin && v.salaryMax && v.salaryMin > v.salaryMax)
       ctx.addIssue({
         code: "custom",

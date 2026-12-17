@@ -1125,6 +1125,12 @@ html:not(.dark) .ads-page {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #ffffff;
 }
+/* A field whose wrapper shows focus (.jobs-field + focus-within ring or
+   border) draws no second outline on the input inside it. */
+[data-site="jobs"] .jobs-field :where(input, select):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 /* On navy (hero) the ring is white so it stays visible. */
 [data-site="jobs"] :where(.jobs-hero) :where(a, button, input, select):focus-visible {
   outline-color: #ffffff;

@@ -220,9 +220,9 @@ export function CuratedForm({
             {err("closingDate")}
           </label>
           <label className={label}>
-            District
+            District{v.workMode === "REMOTE" ? " (optional for remote)" : ""}
             <select
-              required
+              required={v.workMode !== "REMOTE"}
               value={v.district}
               onChange={(e) => set("district", e.target.value)}
               className={input}
@@ -282,6 +282,7 @@ export function CuratedForm({
               onChange={(e) => set("experienceLevel", e.target.value)}
               className={input}
             >
+              <option value="">Not specified</option>
               <option value="NONE">No experience needed</option>
               <option value="UNDER_1_YEAR">Under 1 year</option>
               <option value="ONE_TO_3_YEARS">1 to 3 years</option>

@@ -10,7 +10,13 @@ import {
 import { createNotification } from "@/lib/messaging/server";
 import { canEditJob, canModerateJobs, type Actor } from "./access";
 import {
-  DEFAULT_OPEN_DAYS,
+  canExtend,
+  DELETE_AFTER_DAYS,
+  isEnded,
+  purgeCutoff,
+} from "./lifecycle";
+import {
+  MAX_OPEN_DAYS,
   parseJobPosting,
   type JobPostingFields,
 } from "./postingSchema";
@@ -213,6 +219,8 @@ export async function listEmployerJobs(userId: string) {
       rejectionReason: true,
       district: true,
       closingDate: true,
+      endedAt: true,
+      updatedAt: true,
       publishedAt: true,
       createdAt: true,
       viewCount: true,
@@ -287,62 +295,78 @@ export async function closeJob(
     return { ok: false, status: 409, message: "Only open jobs can be closed." };
   const updated = await db.jobPosting.update({
     where: { id },
-    data: { status: "CLOSED" },
+    data: { status: "CLOSED", endedAt: new Date() },
     select: { id: true, slug: true, status: true },
   });
   return { ok: true, ...updated };
 }
 
-// Reopen a closed or expired job at the same address with fresh dates
-// (30 days). Counts towards the open-jobs limit, not the daily one.
-export async function repostJob(
+// Move the closing date: any time while the job is open, or within a week
+// of it closing or expiring (which reopens it). A job that was live before
+// goes live again; one never approved goes back to review. Reopening counts
+// towards the open-jobs limit, not the daily one.
+export async function extendJob(
   actor: NonNullable<Actor>,
   id: string,
+  rawDate: unknown,
   now = new Date(),
 ): Promise<PostingResult> {
   const job = await getEditableJob(actor, id);
   if (!job) return { ok: false, status: 404, message: "Job not found." };
-  if (job.status !== "CLOSED" && job.status !== "EXPIRED")
+  if (!canExtend(job, now))
     return {
       ok: false,
       status: 409,
-      message: "Only closed or expired jobs can be reposted.",
+      message: `This job ended more than ${DELETE_AFTER_DAYS} days ago. Post it again as a new job.`,
     };
-
-  const limits = await jobLimitsFor(job.businessProfileId, now);
-  const verdict = checkJobLimits(
-    limits,
-    await usage(actor.userId, job.businessProfileId, now),
-    { creating: false },
-  );
-  if (!verdict.ok)
+  const date =
+    typeof rawDate === "string" || rawDate instanceof Date
+      ? new Date(rawDate)
+      : null;
+  if (!date || Number.isNaN(date.getTime()) || date.getTime() <= now.getTime())
     return {
       ok: false,
-      status: 429,
-      code: verdict.code,
-      message: LIMIT_MESSAGE[verdict.code](verdict.limit),
+      status: 400,
+      message: "Choose a closing date in the future.",
+    };
+  if (date.getTime() > now.getTime() + MAX_OPEN_DAYS * DAY_MS)
+    return {
+      ok: false,
+      status: 400,
+      message: `A job can stay open for up to ${MAX_OPEN_DAYS} days.`,
     };
 
-  const business = job.businessProfileId
-    ? await db.businessProfile.findUnique({
-        where: { id: job.businessProfileId },
-        select: { isVerified: true, status: true },
-      })
-    : null;
-  const review = needsReview({
-    businessVerified: !!business?.isVerified && business.status === "ACTIVE",
-    isForeignEmployment: job.isForeignEmployment,
-  });
+  const reopening = isEnded(job.status);
+  if (reopening) {
+    const limits = await jobLimitsFor(job.businessProfileId, now);
+    const verdict = checkJobLimits(
+      limits,
+      await usage(actor.userId, job.businessProfileId, now),
+      { creating: false },
+    );
+    if (!verdict.ok)
+      return {
+        ok: false,
+        status: 429,
+        code: verdict.code,
+        message: LIMIT_MESSAGE[verdict.code](verdict.limit),
+      };
+  }
+  const pastWalkIn = !!job.walkInAt && job.walkInAt.getTime() <= now.getTime();
   const updated = await db.jobPosting.update({
     where: { id },
     data: {
-      status: review ? "PENDING_REVIEW" : "ACTIVE",
-      publishedAt: review ? null : now,
-      closingDate: new Date(now.getTime() + DEFAULT_OPEN_DAYS * DAY_MS),
+      closingDate: date,
+      ...(reopening
+        ? {
+            status: job.publishedAt ? "ACTIVE" : "PENDING_REVIEW",
+            endedAt: null,
+          }
+        : {}),
       // An old walk-in date would be in the past.
-      isWalkIn: false,
-      walkInAt: null,
-      walkInLocation: null,
+      ...(pastWalkIn
+        ? { isWalkIn: false, walkInAt: null, walkInLocation: null }
+        : {}),
     },
     select: { id: true, slug: true, status: true },
   });
@@ -354,7 +378,24 @@ export async function repostJob(
 export async function expireJobs(now = new Date()): Promise<number> {
   const res = await db.jobPosting.updateMany({
     where: { status: "ACTIVE", closingDate: { lt: now } },
-    data: { status: "EXPIRED" },
+    data: { status: "EXPIRED", endedAt: now },
+  });
+  return res.count;
+}
+
+// Delete jobs that closed or expired more than a week ago (lifecycle.ts).
+// Saves, apply clicks and claim/removal requests go with them (cascade).
+export async function purgeEndedJobs(now = new Date()): Promise<number> {
+  const cutoff = purgeCutoff(now);
+  const res = await db.jobPosting.deleteMany({
+    where: {
+      status: { in: ["CLOSED", "EXPIRED"] },
+      OR: [
+        { endedAt: { lt: cutoff } },
+        { endedAt: null, closingDate: { lt: cutoff } },
+        { endedAt: null, closingDate: null, updatedAt: { lt: cutoff } },
+      ],
+    },
   });
   return res.count;
 }

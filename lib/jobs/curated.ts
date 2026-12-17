@@ -124,7 +124,7 @@ export async function updateCuratedJob(
       ...curatedData(f),
       lastVerifiedAt: now,
       sourceDeadAt: null,
-      ...(reopen ? { status: "ACTIVE" } : {}),
+      ...(reopen ? { status: "ACTIVE", endedAt: null } : {}),
     },
   });
   await audit(adminId, "curated.update", "job", id);
@@ -138,7 +138,7 @@ export async function setCuratedStatus(
 ): Promise<CuratedResult> {
   const res = await db.jobPosting.updateMany({
     where: { id, sourceType: "CURATED" },
-    data: { status },
+    data: { status, endedAt: status === "CLOSED" ? new Date() : null },
   });
   if (!res.count) return { ok: false, error: "Curated listing not found." };
   await audit(
@@ -511,7 +511,7 @@ export async function closeExpiredCurated(now = new Date()): Promise<number> {
       status: "ACTIVE",
       closingDate: { lt: now },
     },
-    data: { status: "EXPIRED" },
+    data: { status: "EXPIRED", endedAt: now },
   });
   return res.count;
 }

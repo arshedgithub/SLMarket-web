@@ -180,10 +180,12 @@ export function capitalizeFirst(text: string, locale: string): string {
 // district itself (never "Kandy, Kandy").
 export function formatPlace(
   city: string | null | undefined,
-  district: string,
+  district: string | null | undefined,
 ): string {
   const c = city?.trim();
-  const d = district.trim();
+  const d = district?.trim() ?? "";
+  // Remote jobs may have neither: the country stands in.
+  if (!c && !d) return "Sri Lanka";
   if (!c) return d;
   if (!d || c.localeCompare(d, undefined, { sensitivity: "base" }) === 0)
     return c;

@@ -33,13 +33,15 @@ export type CardFact =
 export function cardFacts(job: {
   employmentType: JobEmploymentType;
   workMode: JobWorkMode;
-  experienceLevel: JobExperienceLevel;
+  experienceLevel: JobExperienceLevel | null;
 }): CardFact[] {
   const facts: CardFact[] = [
     { kind: "type", value: job.employmentType },
     { kind: "mode", value: job.workMode },
-    { kind: "experience", value: job.experienceLevel },
   ];
+  // Experience is optional; left out when the employer did not say.
+  if (job.experienceLevel)
+    facts.push({ kind: "experience", value: job.experienceLevel });
   return facts.slice(0, 3);
 }
 

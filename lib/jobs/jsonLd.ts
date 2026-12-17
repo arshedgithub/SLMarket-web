@@ -36,7 +36,7 @@ export type JsonLdJob = {
   closingDate: Date | null;
   employmentType: JobEmploymentType;
   workMode: "ONSITE" | "HYBRID" | "REMOTE";
-  district: string;
+  district: string | null;
   city: string | null;
   isForeignEmployment: boolean;
   destinationCountry: string | null;
@@ -71,8 +71,8 @@ export function jobPostingJsonLd(
       }
     : {
         "@type": "PostalAddress",
-        addressLocality: job.city ?? job.district,
-        addressRegion: job.district,
+        addressLocality: job.city ?? job.district ?? undefined,
+        addressRegion: job.district ?? undefined,
         addressCountry: "LK",
       };
   const salary =
@@ -106,7 +106,12 @@ export function jobPostingJsonLd(
         : {}),
     },
     jobLocation: { "@type": "Place", address },
-    ...(job.workMode === "REMOTE" ? { jobLocationType: "TELECOMMUTE" } : {}),
+    ...(job.workMode === "REMOTE"
+      ? {
+          jobLocationType: "TELECOMMUTE",
+          applicantLocationRequirements: { "@type": "Country", name: "LK" },
+        }
+      : {}),
     ...(salary ? { baseSalary: salary } : {}),
     directApply,
   };

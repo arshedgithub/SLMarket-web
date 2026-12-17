@@ -19,14 +19,17 @@ describe("jobLocationSalarySchema", () => {
     }
   });
 
-  it("requires a destination and a licence for overseas jobs", () => {
+  it("requires a destination for overseas jobs; the licence is optional for now", () => {
     const r = parse({ isForeignEmployment: true });
     expect(r.success).toBe(false);
     if (!r.success) {
       const paths = r.error.issues.map((i) => i.path.join("."));
       expect(paths).toContain("destinationCountry");
-      expect(paths).toContain("agencyLicenseNo");
+      expect(paths).not.toContain("agencyLicenseNo");
     }
+    expect(
+      parse({ isForeignEmployment: true, destinationCountry: "AE" }).success,
+    ).toBe(true);
   });
 
   it("accepts a complete overseas job and normalises codes", () => {
@@ -260,8 +263,35 @@ describe("parseJobPosting", () => {
     const r = parseJobPosting({ ...BASE, isForeignEmployment: true }, ctx);
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(r.issues.map((i) => i.path)).toEqual(
-      expect.arrayContaining(["destinationCountry", "agencyLicenseNo"]),
+    expect(r.issues.map((i) => i.path)).toEqual(["destinationCountry"]);
+  });
+
+  it("district is needed only for on-site and hybrid jobs in Sri Lanka", () => {
+    const paths = (input: object) => {
+      const r = parseJobPosting({ ...BASE, ...input }, ctx);
+      return r.ok ? [] : r.issues.map((i) => i.path);
+    };
+    expect(paths({ district: "" })).toContain("district");
+    expect(paths({ district: null, workMode: "HYBRID" })).toContain("district");
+    expect(paths({ district: "", workMode: "REMOTE" })).toEqual([]);
+    expect(
+      paths({
+        district: null,
+        isForeignEmployment: true,
+        destinationCountry: "AE",
+      }),
+    ).toEqual([]);
+  });
+
+  it("experience and salary are optional", () => {
+    const r = parseJobPosting(
+      { ...BASE, experienceLevel: "", salaryMin: null, salaryMax: null },
+      ctx,
     );
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.experienceLevel).toBeNull();
+      expect(r.data.salaryVisible).toBe(false);
+    }
   });
 });

@@ -126,6 +126,12 @@ nothing and are left alone.
 - A job can be posted under one of the poster's business profiles, or as a
   person. Text that contains a phone number is rejected; WhatsApp and email go in
   their own fields and are only reached through the apply redirect.
+- Optional: salary, experience, and the district for remote and overseas jobs
+  (a remote job without one shows "Sri Lanka" and is marked TELECOMMUTE in its
+  JSON-LD). The agency licence number for overseas jobs is optional for now; when
+  given it is shown on the job page and the "licensed agencies" collection uses it.
+- The "Apply link" method takes any https link: the employer's careers page or the
+  same job on another job site.
 - Closing date: 30 days by default, at most 60 days ahead. A walk-in date must be
   before closing.
 - **Who goes live straight away:** jobs from a verified, active business profile.
@@ -133,8 +139,13 @@ nothing and are left alone.
   Editing a live job sends it back to review under the same rule. Editing a
   rejected job resubmits it.
 - **My jobs** (`/employer/jobs`): status, rejection reason, views, saves and apply
-  clicks; edit, close, and repost (a closed or expired job reopens as the same
-  listing with a fresh 30-day closing date).
+  clicks; edit, close, and change the closing date.
+- **After a job ends** (`lib/jobs/lifecycle.ts`): an open job's closing date can be
+  moved at any time. A closed or expired job can be reopened with a new date for
+  7 days (`endedAt`); a job that was live before goes live again, one never
+  approved goes back to review. After 7 days the daily cron deletes it, with its
+  saves, apply clicks and claim/removal requests. Phase 5 must also delete CV
+  files when it adds applications.
 - **Limits** (`lib/billing/entitlements.ts`): from the business's active plan
   (`limits.jobPostsPerDay`, `limits.activeJobs`), else the free plan, else
   5 posts a day and 20 open jobs. The API also rate-limits each user.
@@ -142,4 +153,5 @@ nothing and are left alone.
   job (reason required), restore. Each action is in the audit log and notifies the
   poster.
 - **Expiry:** the existing `GET /api/cron/expire` also marks open jobs past their
-  closing date as expired (`expiredJobs` in its response). No new cron entry.
+  closing date as expired and deletes jobs that ended more than 7 days ago
+  (`expiredJobs` and `deletedJobs` in its response). No new cron entry.

@@ -49,12 +49,6 @@ export const jobLocationSalarySchema = z
           path: ["destinationCountry"],
           message: "Choose the country the job is in.",
         });
-      if (!v.agencyLicenseNo)
-        ctx.addIssue({
-          code: "custom",
-          path: ["agencyLicenseNo"],
-          message: "Overseas jobs need the agency's licence number.",
-        });
     } else if (v.destinationCountry || v.destinationCity) {
       ctx.addIssue({
         code: "custom",
@@ -259,11 +253,22 @@ export const jobBasicsSchema = z.object({
   category: z.string().min(1, "Choose a category."),
   employmentType: z.enum(EMPLOYMENT),
   workMode: z.enum(WORK_MODES).default("ONSITE"),
-  experienceLevel: z.enum(EXPERIENCE).default("NONE"),
+  // Empty or null: not specified.
+  experienceLevel: z
+    .enum(EXPERIENCE)
+    .or(z.literal(""))
+    .nullable()
+    .default(null)
+    .transform((v) => v || null),
   vacancies: z.number().int().min(1).max(500).default(1),
   education: optionalClean(120),
   shiftDetails: optionalClean(120),
-  district: z.string().min(1, "Choose a district."),
+  // Required unless the job is remote or overseas (checked in parseJobPosting).
+  district: z
+    .string()
+    .nullable()
+    .default(null)
+    .transform((v) => v || null),
   city: optionalClean(80),
   salaryPeriod: z.enum(PERIODS).default("MONTH"),
   salaryVisible: z.boolean().default(true),
@@ -327,7 +332,15 @@ export function parseJobPosting(
     const b = basics.data;
     if (!ctx.isCategory(b.category))
       issues.push({ path: "category", message: "Choose a category." });
-    if (!ctx.isDistrict(b.district))
+    const overseas =
+      typeof input === "object" &&
+      input !== null &&
+      (input as { isForeignEmployment?: unknown }).isForeignEmployment === true;
+    if (
+      b.district
+        ? !ctx.isDistrict(b.district)
+        : b.workMode !== "REMOTE" && !overseas
+    )
       issues.push({ path: "district", message: "Choose a district." });
     if (b.benefits.some((x) => !ctx.isBenefit(x)))
       issues.push({ path: "benefits", message: "Unknown benefit." });

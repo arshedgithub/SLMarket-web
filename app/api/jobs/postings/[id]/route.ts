@@ -4,7 +4,7 @@ import { getActor } from "@/lib/jobs/viewer";
 import { rateLimit } from "@/lib/redis";
 import {
   closeJob,
-  repostJob,
+  extendJob,
   updateJobPosting,
   validatePosting,
 } from "@/lib/jobs/posting";
@@ -12,7 +12,8 @@ import {
 /*
  * PATCH (the job's employer, or an admin)
  *   { action: "close" }     close an open job
- *   { action: "repost" }    reopen a closed or expired job for 30 days
+ *   { action: "extend", closingDate }  move the closing date; reopens a job
+ *                           that ended in the last 7 days
  *   { ...posting fields }   edit (may send it back to review)
  */
 export async function PATCH(
@@ -42,7 +43,8 @@ export async function PATCH(
 
   let res;
   if (body.action === "close") res = await closeJob(actor, id);
-  else if (body.action === "repost") res = await repostJob(actor, id);
+  else if (body.action === "extend")
+    res = await extendJob(actor, id, body.closingDate);
   else {
     const parsed = validatePosting(body);
     if (!parsed.ok)
