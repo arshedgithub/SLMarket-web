@@ -15,7 +15,7 @@ import { useJobsNav } from "./navItems";
 
 /*
  * Jobs site header, 64px and sticky. Desktop: logo, Jobs and Government
- * menus, Overseas, Companies; app switcher, account, "Post a job". Once the
+ * menus, Overseas, Companies; account, "Post a job". Once the
  * page's hero ([data-jobs-hero]) scrolls away, a soft shadow appears and,
  * on wide screens, a compact search field. The height never changes, so
  * nothing below moves. Phones: logo, search, app switcher, account menu.
@@ -178,7 +178,6 @@ export function JobsHeader({
 
           {/* Desktop */}
           <div className="hidden items-center gap-2 lg:flex">
-            <AppSwitcher active="jobs" data={ecosystem} />
             {user ? (
               <AccountMenu name={user.name} />
             ) : (

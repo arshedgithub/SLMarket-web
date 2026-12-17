@@ -1125,9 +1125,8 @@ html:not(.dark) .ads-page {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #ffffff;
 }
-/* On navy (hero, ecosystem strip) the ring is white so it stays visible. */
-[data-site="jobs"] :where(.jobs-hero, .eco-strip) :where(a, button, input, select):focus-visible,
-.eco-strip :where(a, button):focus-visible {
+/* On navy (hero) the ring is white so it stays visible. */
+[data-site="jobs"] :where(.jobs-hero) :where(a, button, input, select):focus-visible {
   outline-color: #ffffff;
   box-shadow: 0 0 0 2px var(--jobs-navy, #0b2545);
 }

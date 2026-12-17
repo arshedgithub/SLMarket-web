@@ -562,7 +562,6 @@ export default function Navigation({
 
             {/* Right cluster (desktop) */}
             <div className="hidden items-center gap-2 lg:flex">
-              {ecosystem && <AppSwitcher active="market" data={ecosystem} />}
               <LanguageSwitcher />
 
               <button

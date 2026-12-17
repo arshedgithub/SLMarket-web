@@ -33,7 +33,7 @@ export default function Layout({
         Skip to main content
       </a>
 
-      {ecosystem && <EcosystemStrip active="market" />}
+      {ecosystem && <EcosystemStrip active="market" data={ecosystem} />}
       <Navigation
         megaMenuAds={megaMenuAds}
         popularSearches={popularSearches}

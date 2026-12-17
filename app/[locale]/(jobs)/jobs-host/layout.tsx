@@ -67,7 +67,7 @@ export default async function JobsLayout({
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <EcosystemStrip active="jobs" />
+      <EcosystemStrip active="jobs" data={ecosystem} />
       <JobsHeader
         logo={<JobsLogo priority />}
         user={user}
