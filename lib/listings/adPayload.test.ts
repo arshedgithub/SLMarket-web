@@ -3,11 +3,19 @@ import { needsReview, parseAdPayload, type AdPayload } from "./adPayload";
 import { listingToDraft } from "./editDraft";
 
 const valid: AdPayload = {
-  categoryId: "electronics",
-  subcategoryId: "computers",
-  title: "Dell XPS 13 Laptop",
-  description: "Lightly used, excellent condition, with charger.",
-  attributes: { condition: "Used", brand: "Dell" },
+  categoryId: "vehicles",
+  subcategoryId: "cars",
+  title: "Toyota Aqua 2016 G grade",
+  description: "One owner, full service record, new tyres.",
+  attributes: {
+    condition: "Used",
+    brand: "Toyota",
+    model: "Aqua",
+    year: 2016,
+    mileage: 98000,
+    fuelType: "Hybrid",
+    transmission: "Automatic",
+  },
   images: ["/a.webp"],
   pricingType: "fixed",
   price: "299000",
@@ -17,37 +25,66 @@ const valid: AdPayload = {
 };
 
 describe("photo limits per category", () => {
+  // Closed categories are checked as an edit of an ad already there.
   const withImages = (categoryId: string, subcategoryId: string, n: number) =>
-    parseAdPayload({
-      ...valid,
-      categoryId,
-      subcategoryId,
-      images: Array.from({ length: n }, (_, i) => `/p${i}.webp`),
-    });
+    parseAdPayload(
+      {
+        ...valid,
+        categoryId,
+        subcategoryId,
+        attributes: {},
+        images: Array.from({ length: n }, (_, i) => `/p${i}.webp`),
+      },
+      { keepCategoryId: categoryId },
+    );
 
   it("jobs and education: optional, at most 1", () => {
     for (const [cat, sub] of [
       ["jobs", "full-time"],
       ["education", "tuition-classes"],
     ]) {
-      expect(withImages(cat, sub, 0).ok).toBe(true);
-      expect(withImages(cat, sub, 1).ok).toBe(true);
-      const two = withImages(cat, sub, 2);
+      const jobAttrs = { employmentType: "Full-time", workMode: "On-site" };
+      const run = (n: number) =>
+        cat === "jobs"
+          ? parseAdPayload(
+              {
+                ...valid,
+                categoryId: cat,
+                subcategoryId: sub,
+                attributes: jobAttrs,
+                images: Array.from({ length: n }, (_, i) => `/p${i}.webp`),
+              },
+              { keepCategoryId: cat },
+            )
+          : withImages(cat, sub, n);
+      expect(run(0).ok).toBe(true);
+      expect(run(1).ok).toBe(true);
+      const two = run(2);
       expect(two.ok).toBe(false);
       if (!two.ok) expect(two.errors.images).toMatch(/Only 1 photo/);
     }
   });
 
   it("services: exactly 1", () => {
-    expect(withImages("services", "cleaning", 0).ok).toBe(false);
-    expect(withImages("services", "cleaning", 1).ok).toBe(true);
-    expect(withImages("services", "cleaning", 2).ok).toBe(false);
+    // Required service details aside, only the photo count fails.
+    const photoErrors = (n: number) => {
+      const r = withImages("services", "cleaning", n);
+      return r.ok ? [] : Object.keys(r.errors).filter((k) => k === "images");
+    };
+    expect(photoErrors(0)).toEqual(["images"]);
+    expect(photoErrors(1)).toEqual([]);
+    expect(photoErrors(2)).toEqual(["images"]);
   });
 
   it("other categories: 1 to 5", () => {
-    expect(withImages("electronics", "computers", 0).ok).toBe(false);
-    expect(withImages("electronics", "computers", 5).ok).toBe(true);
-    const six = withImages("electronics", "computers", 6);
+    const run = (n: number) =>
+      parseAdPayload({
+        ...valid,
+        images: Array.from({ length: n }, (_, i) => `/p${i}.webp`),
+      });
+    expect(run(0).ok).toBe(false);
+    expect(run(5).ok).toBe(true);
+    const six = run(6);
     expect(six.ok).toBe(false);
     if (!six.ok) expect(six.errors.images).toMatch(/Up to 5 photos/);
   });
@@ -59,7 +96,7 @@ describe("parseAdPayload", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.fields).toMatchObject({
-      title: "Dell XPS 13 Laptop",
+      title: "Toyota Aqua 2016 G grade",
       pricingType: "FIXED",
       price: 299000,
       negotiable: true,
@@ -90,6 +127,74 @@ describe("parseAdPayload", () => {
     ]);
   });
 
+  it("accepts only the open categories for new ads", () => {
+    const r = parseAdPayload({
+      ...valid,
+      categoryId: "electronics",
+      subcategoryId: "computers",
+      attributes: {},
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.category).toMatch(/opens soon/);
+    // An ad already in a closed category can still be edited.
+    const edit = parseAdPayload(
+      {
+        ...valid,
+        categoryId: "electronics",
+        subcategoryId: "computers",
+        attributes: { condition: "Used", deviceType: "Laptop" },
+      },
+      { keepCategoryId: "electronics" },
+    );
+    expect(edit.ok).toBe(true);
+  });
+
+  it("sends new job ads to the jobs site while it is on", () => {
+    const job = {
+      ...valid,
+      categoryId: "jobs",
+      subcategoryId: "full-time",
+      attributes: { employmentType: "Full-time", workMode: "On-site" },
+    };
+    expect(parseAdPayload(job).ok).toBe(true);
+    const r = parseAdPayload(job, { jobsSiteOn: true });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.category).toMatch(/SLMarket Jobs/);
+  });
+
+  it("checks the subcategory's own details", () => {
+    // A car needs its mileage; an auto part needs no fuel or mileage.
+    const noMileage = { ...(valid.attributes as Record<string, unknown>) };
+    delete noMileage.mileage;
+    const car = parseAdPayload({ ...valid, attributes: noMileage });
+    expect(car.ok).toBe(false);
+    if (!car.ok) expect(Object.keys(car.errors)).toEqual(["attr.mileage"]);
+
+    const part = parseAdPayload({
+      ...valid,
+      subcategoryId: "auto-parts",
+      attributes: { partType: "Batteries", condition: "Brand new" },
+    });
+    expect(part.ok).toBe(true);
+
+    const wrongOption = parseAdPayload({
+      ...valid,
+      attributes: { ...valid.attributes, fuelType: "Steam" },
+    });
+    expect(wrongOption.ok).toBe(false);
+  });
+
+  it("rejects a subcategory from another category and odd details", () => {
+    const r = parseAdPayload({ ...valid, subcategoryId: "land-sale" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.subcategory).toBeDefined();
+    const bad = parseAdPayload({
+      ...valid,
+      attributes: { ...valid.attributes, nested: { a: 1 } } as never,
+    });
+    expect(bad.ok).toBe(false);
+  });
+
   it("drops the price for free and contact-for-price ads", () => {
     for (const pricingType of ["free", "contact"] as const) {
       const r = parseAdPayload({ ...valid, pricingType, price: "" });
@@ -113,9 +218,16 @@ describe("needsReview", () => {
 
   it("is true when the ad itself changes", () => {
     for (const change of [
-      { title: "Dell XPS 15 Laptop" },
+      { title: "Toyota Aqua 2017 S grade" },
       { images: ["/b.webp"] },
-      { subcategoryId: "laptops" },
+      {
+        subcategoryId: "rentals",
+        attributes: {
+          vehicleType: "Car",
+          driver: "Self drive",
+          priceUnit: "Per day",
+        },
+      },
     ]) {
       const after = parseAdPayload({ ...valid, ...change });
       expect(after.ok && needsReview(before.fields, after.fields)).toBe(true);
@@ -129,7 +241,12 @@ describe("listingToDraft (editing)", () => {
     description: "Lightly used, excellent condition, with charger.",
     categoryId: "electronics",
     subcategoryId: "computers",
-    attributes: { highlights: ["i7"], condition: "Used", brand: "Dell" },
+    attributes: {
+      highlights: ["i7"],
+      condition: "Used",
+      deviceType: "Laptop",
+      brand: "Dell",
+    },
     images: ["/a.webp", "/b.webp"],
     videoUrl: null,
     pricingType: "STARTING_FROM" as const,
@@ -161,11 +278,18 @@ describe("listingToDraft (editing)", () => {
       whatsapp: false,
       policyAccepted: true,
     });
-    expect(d.attributes).toEqual({ condition: "Used", brand: "Dell" }); // highlights kept out
+    expect(d.attributes).toEqual({
+      condition: "Used",
+      deviceType: "Laptop",
+      brand: "Dell",
+    }); // highlights kept out
   });
 
   it("round-trips through the payload check unchanged", () => {
-    const r = parseAdPayload(listingToDraft(listing) as unknown as AdPayload);
+    // An ad in a category that is not open yet, being edited.
+    const r = parseAdPayload(listingToDraft(listing) as unknown as AdPayload, {
+      keepCategoryId: "electronics",
+    });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.fields).toMatchObject({

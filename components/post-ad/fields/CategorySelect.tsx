@@ -9,6 +9,8 @@ export type SelectOption = {
   id: string;
   name: string;
   iconName?: string;
+  // Shown greyed with this note and not selectable (e.g. "Coming soon").
+  unavailableNote?: string;
 };
 
 // A searchable dropdown field styled like a form input rather than a pill —
@@ -87,6 +89,20 @@ export function CategorySelect({
             {filtered.map((opt) => {
               const Icon = opt.iconName ? categoryIcon(opt.iconName) : null;
               const active = opt.id === value;
+              if (opt.unavailableNote)
+                return (
+                  <div
+                    key={opt.id}
+                    aria-disabled="true"
+                    className="flex w-full cursor-not-allowed items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-[var(--color-market-text-muted)]"
+                  >
+                    {Icon && <Icon className="h-4 w-4 shrink-0 opacity-50" />}
+                    <span className="flex-1 truncate">{opt.name}</span>
+                    <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] font-semibold">
+                      {opt.unavailableNote}
+                    </span>
+                  </div>
+                );
               return (
                 <button
                   key={opt.id}

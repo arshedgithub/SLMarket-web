@@ -116,6 +116,19 @@ jobs:
           npx --yes "$VERCEL_CLI" alias set "$URL" "$DEV_DOMAIN" --token="$VERCEL_TOKEN"
           echo "Dev domain: https://$DEV_DOMAIN" >> "$GITHUB_STEP_SUMMARY"
 
+      # The jobs site on dev (e.g. slmarket-jobs-dev.vercel.app), if set. A
+      # Vercel branch domain only follows deployments Vercel builds from git,
+      # which are off for dev, so it is pointed here after every deploy. Keep
+      # it equal to JOBS_HOST in the Vercel Preview (dev) settings.
+      - name: Point the jobs dev domain at this deployment
+        if: env.IS_PROD != 'true' && vars.DEV_JOBS_DOMAIN != ''
+        env:
+          DEV_JOBS_DOMAIN: ${{ vars.DEV_JOBS_DOMAIN }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          npx --yes "$VERCEL_CLI" alias set "$URL" "$DEV_JOBS_DOMAIN" --token="$VERCEL_TOKEN"
+          echo "Jobs dev domain: https://$DEV_JOBS_DOMAIN" >> "$GITHUB_STEP_SUMMARY"
+
       # Key pages must answer 200 on the live deployment. Preview
       # deployments behind Vercel Deployment Protection need the automation
       # bypass secret.

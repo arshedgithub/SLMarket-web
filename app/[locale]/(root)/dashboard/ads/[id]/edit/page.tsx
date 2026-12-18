@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { jobsEnabled } from "@/lib/flags";
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -31,6 +32,7 @@ export default async function EditListingPage({
 
   return (
     <PostAdFlow
+      jobsSiteOn={jobsEnabled()}
       sellerPhone={seller?.phone ?? ""}
       sellerName={session.user.name ?? "Your account"}
       shops={shops}

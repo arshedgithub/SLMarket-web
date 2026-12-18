@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { withTimeout } from "@/lib/business/dbGuard";
-import { categories } from "@/config/const/navLinks";
+import { categories, LAUNCH_CATEGORY_IDS } from "@/config/const/navLinks";
+import { jobsEnabled } from "@/lib/flags";
 import type { BusinessHighlight } from "@/lib/business/highlights";
 import {
   locationDistrict,
@@ -9,7 +10,7 @@ import {
   type Condition,
   type ShopCard,
 } from "@/app/[locale]/(root)/ads/_components/data";
-import { isPerMonth, wasPriceFrom } from "./adView";
+import { priceSuffix, wasPriceFrom } from "./adView";
 import { intlPhone } from "@/lib/phone";
 import { seededHash } from "@/lib/hash";
 import type { NearbyBusiness } from "./recommendations";
@@ -69,11 +70,19 @@ const rupees = (n: number) => `Rs. ${n.toLocaleString("en-US")}`;
 
 export type FeedRow = Awaited<ReturnType<typeof queryAds>>[number];
 
+// The categories whose ads are browsable: the open ones (navLinks.ts
+// LAUNCH_CATEGORY_IDS). While the jobs site is on, jobs come from there
+// (real vacancies), so old marketplace job ads are left out.
+export function feedCategoryIds(jobsSiteOn = jobsEnabled()): string[] {
+  return LAUNCH_CATEGORY_IDS.filter((id) => !(jobsSiteOn && id === "jobs"));
+}
+
 // Live and reserved ads that have not expired, from active businesses or
-// private sellers.
+// private sellers, in a browsable category.
 export function feedWhere(now = new Date()) {
   return {
     status: { in: ["ACTIVE" as const, "RESERVED" as const] },
+    categoryId: { in: feedCategoryIds() },
     AND: [
       {
         OR: [
@@ -152,7 +161,7 @@ export function toCard(row: FeedRow, now = Date.now()): AdCard {
   }
 
   const price = row.price === null ? 0 : Number(row.price);
-  const perMonth = isPerMonth(details);
+  const suffix = priceSuffix(details, row.subcategoryId);
   const was = row.price === null ? null : wasPriceFrom(row.priceHistory, price);
   const business = row.businessProfile;
   const coupon = row.promotionType === "COUPON" && !!row.promotionDetail;
@@ -183,7 +192,7 @@ export function toCard(row: FeedRow, now = Date.now()): AdCard {
         ? "Free"
         : row.price === null
           ? "Contact for price"
-          : `${rupees(price)}${perMonth ? " / month" : ""}`,
+          : `${rupees(price)}${suffix ? ` ${suffix}` : ""}`,
     originalPriceLabel: was ? rupees(was.price) : undefined,
     image: row.images[0] ?? "",
     photos: row.images.length,

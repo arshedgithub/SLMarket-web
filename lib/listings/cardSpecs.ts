@@ -17,6 +17,52 @@ function conditionLabel(ad: AdCard): string | undefined {
   return ad.details?.condition;
 }
 
+// Vehicles: year and mileage, except where those do not apply.
+function vehicleSpecs(
+  sub: string,
+  d: Record<string, string>,
+): (string | undefined)[] {
+  switch (sub) {
+    case "auto-parts":
+      return [d.partType, d.condition];
+    case "bicycles":
+      return [d.bicycleType, d.condition];
+    case "boats":
+      return [d.boatType, d.length ? `${d.length} ft` : d.condition];
+    case "rentals":
+      return [d.vehicleType, d.driver];
+    default:
+      return [d.year, d.mileage ? `${grouped(d.mileage)} km` : undefined];
+  }
+}
+
+// Property subcategories with their own two facts (others: beds, size).
+function propertySpecs(
+  sub: string,
+  d: Record<string, string>,
+): (string | undefined)[] | null {
+  const beds = (n?: string) =>
+    n ? `${n} ${n === "1" ? "bed" : "beds"}` : undefined;
+  switch (sub) {
+    case "land-sale":
+      return [d.landSize ? `${d.landSize} perches` : undefined, d.landType];
+    case "commercial":
+      return [
+        d.propertyType,
+        d.floorArea ? `${grouped(d.floorArea)} sqft` : undefined,
+      ];
+    case "rooms-annexes":
+      return [
+        d.propertyType,
+        d.bathroom ? `${d.bathroom} bathroom` : undefined,
+      ];
+    case "holiday":
+      return [beds(d.bedrooms), d.guests ? `${d.guests} guests` : undefined];
+    default:
+      return null;
+  }
+}
+
 export function cardSpecs(ad: AdCard): string[] {
   const d = ad.details ?? {};
   let specs: (string | undefined)[];
@@ -28,10 +74,10 @@ export function cardSpecs(ad: AdCard): string[] {
       ];
       break;
     case "vehicles":
-      specs = [d.year, d.mileage ? `${grouped(d.mileage)} km` : undefined];
+      specs = vehicleSpecs(ad.subcategoryId, d);
       break;
     case "property":
-      specs = [
+      specs = propertySpecs(ad.subcategoryId, d) ?? [
         d.bedrooms
           ? `${d.bedrooms} ${d.bedrooms === "1" ? "bed" : "beds"}`
           : d.propertyType,
@@ -69,7 +115,8 @@ export function listingKind(ad: AdCard): ListingKind | null {
   if (ad.categoryId === "jobs") return "job";
   if (ad.categoryId === "property") {
     return ad.details?.listingType === "Rent out" ||
-      ad.priceLabel.includes("/ month")
+      ["houses-rent", "rooms-annexes", "holiday"].includes(ad.subcategoryId) ||
+      /\/ (month|week|night|day)$/.test(ad.priceLabel)
       ? "rent"
       : "sale";
   }

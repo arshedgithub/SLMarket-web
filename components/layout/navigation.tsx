@@ -29,7 +29,7 @@ import {
   Home,
   Languages,
 } from "lucide-react";
-import { categories } from "@/config/const/navLinks";
+import { browseCategories as categories } from "@/config/const/navLinks";
 import { categoryIcon } from "@/config/const/categoryIcons";
 import type { PopularSearch } from "@/lib/listings/popularSearches";
 import type { UserShop } from "@/lib/business/userShops";

@@ -61,6 +61,9 @@ function shortAgo(s: string) {
     .replace(/ weeks?/, "w");
 }
 
+// "Rs. 45,000 / day" -> "/ day" (feed.ts priceSuffix).
+const SUFFIX = / (\/ (?:month|week|day|night|km|perch|acre))$/;
+
 // Full digits, never "Rs. 18.5M"; "/ month" in a lighter weight.
 function priceParts(l: AdCard): { main: string; suffix: string } {
   if (l.priceLabel.includes(" to "))
@@ -69,7 +72,7 @@ function priceParts(l: AdCard): { main: string; suffix: string } {
     return { main: l.priceLabel, suffix: "" };
   return {
     main: `Rs. ${l.price.toLocaleString("en-US")}`,
-    suffix: l.priceLabel.includes("/ month") ? "/ month" : "",
+    suffix: l.priceLabel.match(SUFFIX)?.[1] ?? "",
   };
 }
 

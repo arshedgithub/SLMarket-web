@@ -162,8 +162,7 @@ function SelectRow({
  * ============================================================ */
 
 type GridEntry =
-  | { kind: "ad"; ad: AdCard; index: number }
-  | { kind: "slot"; slot: number };
+  { kind: "ad"; ad: AdCard; index: number } | { kind: "slot"; slot: number };
 
 export function ListingsExperience({
   categories,
@@ -209,7 +208,7 @@ export function ListingsExperience({
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
   const [inputValue, setInputValue] = useState(search);
   const [filters, setFiltersState] = useState<FiltersState>(() =>
-    filtersFromParams(searchParams, categoryId, dealScope),
+    filtersFromParams(searchParams, categoryId, dealScope, subcategoryId),
   );
   const [gpsOrigin, setGpsOrigin] = useState<string | null>(null);
   const origin = filters.location ?? gpsOrigin ?? initialOrigin;
@@ -806,6 +805,7 @@ export function ListingsExperience({
               filters={filters}
               onFiltersChange={setFilters}
               categoryId={categoryId}
+              subcategoryId={subcategoryId}
               categoryName={activeCategory?.name ?? t("categorySwitcher.all")}
               resultsCount={filteredListings.length}
               onClearAll={clearAll}

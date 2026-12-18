@@ -117,7 +117,15 @@
       "transmission": "கியர் வகை",
       "model": "மாடல்",
       "mileage": "ஓடிய தூரம்",
-      "fuelType": "எரிபொருள் வகை"
+      "fuelType": "எரிபொருள் வகை",
+      "bodyType": "Body type",
+      "bikeType": "Bike type",
+      "vehicleType": "Vehicle type",
+      "partType": "Part type",
+      "fitsVehicle": "Fits",
+      "bicycleType": "Bicycle type",
+      "boatType": "Type",
+      "driver": "Driver"
     },
     "property": {
       "propertyType": "சொத்து வகை",
@@ -125,7 +133,10 @@
       "bathrooms": "குளியலறைகள்",
       "furnished": "மரச்சாமான் நிலை",
       "listingType": "விற்பனை அல்லது வாடகை",
-      "furnishing": "தளபாடங்கள்"
+      "furnishing": "தளபாடங்கள்",
+      "landSize": "Land size",
+      "landType": "Land type",
+      "bathroom": "Bathroom"
     },
     "electronics": {
       "brand": "பிராண்ட்",
@@ -353,5 +364,22 @@
     "sponsored": "விளம்பரதாரர்",
     "opensNewTab": "புதிய தாவலில் திறக்கும்",
     "visitShop": "கடைக்குச் செல்"
+  },
+  "jobsCategory": {
+    "title": "Jobs in Sri Lanka",
+    "subTitle": "{sub}: jobs in Sri Lanka",
+    "intro": "Real vacancies from SLMarket Jobs. Open a job to see the details and apply.",
+    "postJob": "Post a job, free",
+    "seeAll": "See all on SLMarket Jobs",
+    "typesLabel": "Job types",
+    "all": "All jobs",
+    "count": "{count, plural, one {# vacancy} other {# vacancies}}",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "emptyTitle": "No vacancies here yet",
+    "emptyBody": "New jobs are added every day. See every job on SLMarket Jobs, or post one yourself.",
+    "searchPlaceholder": "Search jobs"
   }
 }

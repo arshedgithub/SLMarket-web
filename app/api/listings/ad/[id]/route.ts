@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { jobsEnabled } from "@/lib/flags";
 import type { ListingStatus } from "@prisma/client";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -52,11 +53,17 @@ export async function PUT(req: NextRequest, { params }: Params) {
   const body = (await req.json().catch(() => null)) as AdPayload | null;
   if (!body)
     return NextResponse.json({ message: "Invalid request." }, { status: 400 });
-  const parsed = parseAdPayload(body);
+  const parsed = parseAdPayload(body, {
+    keepCategoryId: existing.categoryId,
+    jobsSiteOn: jobsEnabled(),
+  });
   if (!parsed.ok) {
     return NextResponse.json(
       {
-        message: "Please check the highlighted fields.",
+        // The first problem, in words the seller can act on.
+        message:
+          Object.values(parsed.errors)[0] ??
+          "Please check the highlighted fields.",
         fieldErrors: parsed.errors,
       },
       { status: 400 },

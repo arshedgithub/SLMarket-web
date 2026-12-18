@@ -54,9 +54,10 @@ export function keyDetailRows(
     no: string;
     warrantyMonths: (type: string, months: string) => string;
   },
+  subcategoryId?: string,
 ): DetailRow[] {
   const rows: DetailRow[] = [];
-  for (const group of getFieldGroups(categoryId)) {
+  for (const group of getFieldGroups(categoryId, subcategoryId)) {
     for (const field of group.fields) {
       const raw = details[field.key];
       if (raw === undefined || raw === "" || !isVisible(field, details))
@@ -65,6 +66,7 @@ export function keyDetailRows(
       let value = raw;
       if (field.type === "toggle")
         value = raw === "true" ? words.yes : words.no;
+      else if (field.type === "multichips") value = raw.split("|").join(", ");
       else if (
         field.key === "warranty" &&
         details.warrantyMonths &&

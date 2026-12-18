@@ -22,7 +22,7 @@ import {
   Bell,
 } from "lucide-react";
 import { SELL_CTA } from "@/lib/seller-cta";
-import { categories } from "@/config/const/navLinks";
+import { browseCategories as categories } from "@/config/const/navLinks";
 import { WhatsAppFollow, WHATSAPP_CHANNEL_URL } from "./WhatsAppFollow";
 
 const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=100084445023354";

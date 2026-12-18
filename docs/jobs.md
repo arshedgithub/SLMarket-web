@@ -155,3 +155,25 @@ nothing and are left alone.
 - **Expiry:** the existing `GET /api/cron/expire` also marks open jobs past their
   closing date as expired and deletes jobs that ended more than 7 days ago
   (`expiredJobs` and `deletedJobs` in its response). No new cron entry.
+
+## Jobs on the marketplace
+
+While `JOBS_ENABLED` is on:
+
+- `slmarket.lk/ads/jobs` and `/ads/jobs/<sub>` list live vacancies from the
+  jobs site (`JobsCategoryPage.tsx`). Each marketplace jobs subcategory maps
+  to a jobs search (`lib/jobs/marketplace.ts`, `LEGACY_SUBCATEGORY_MAP`).
+  Cards, "See all" and "Post a job" open jobs.slmarket.lk with `?src=`.
+- Old marketplace job ads stay out of the ad feed (`feedCategoryIds`), and
+  the Jobs tile counts live vacancies.
+- Picking Jobs in the post-ad flow shows a card linking to
+  `/employer/jobs/new?title=...` on the jobs site. The title survives
+  sign-in. The listings API refuses new job ads.
+
+With the jobs site off, the Jobs category works as a normal marketplace
+category.
+
+Only the categories in `LAUNCH_CATEGORY_IDS` (`config/const/navLinks.ts`)
+are open: vehicles, property and jobs. Others are greyed out in the post-ad
+picker, refused by the API, hidden from browsing, and their category pages
+redirect (307) to `/ads`. Existing ads in them still open by direct link.

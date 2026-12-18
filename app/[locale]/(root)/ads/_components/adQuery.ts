@@ -1,6 +1,6 @@
 import { DISTRICT_CENTRES, haversineKm } from "@/lib/business/directory/geo";
 import {
-  CATEGORY_FILTER_FIELDS,
+  filterFieldsFor,
   DEAL_VALUES,
   PRICE_PRESETS,
   locationDistrict,
@@ -170,11 +170,10 @@ export function matchesField(
 
 function fieldFor(
   categoryId: string | null,
+  subcategoryId: string | null,
   key: string,
 ): CategoryFieldDef | undefined {
-  return categoryId
-    ? CATEGORY_FILTER_FIELDS[categoryId]?.find((f) => f.key === key)
-    : undefined;
+  return filterFieldsFor(categoryId, subcategoryId).find((f) => f.key === key);
 }
 
 /* ------------------------------------------------------------------ */
@@ -226,7 +225,7 @@ export function filterAds(ads: AdCard[], query: AdQuery): AdCard[] {
     )
       return false;
     for (const [key, value] of extra) {
-      const def = fieldFor(categoryId, key);
+      const def = fieldFor(categoryId, subcategoryId, key);
       if (def && !matchesField(def, value, ad.details ?? {})) return false;
     }
     return true;
@@ -440,6 +439,7 @@ export function filtersFromParams(
   sp: URLSearchParams,
   categoryId: string | null,
   dealScope: DealTag[] | null,
+  subcategoryId: string | null = null,
 ): FiltersState {
   const priceMin = sp.get("priceMin") ? Number(sp.get("priceMin")) : null;
   const priceMax = sp.get("priceMax") ? Number(sp.get("priceMax")) : null;
@@ -448,8 +448,7 @@ export function filtersFromParams(
   );
 
   const extra: Record<string, string> = {};
-  const fields = categoryId ? CATEGORY_FILTER_FIELDS[categoryId] : undefined;
-  fields?.forEach((field) => {
+  filterFieldsFor(categoryId, subcategoryId).forEach((field) => {
     const v = sp.get(field.key);
     if (v) extra[field.key] = v;
   });

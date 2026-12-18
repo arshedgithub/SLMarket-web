@@ -200,11 +200,12 @@ export default async function AdPage({ params }: Props) {
   const warrantyMonths = (type: string, months: string) =>
     t("adPage.warrantyMonths", { type, months });
   const facts = quickFacts(ad.details, warrantyMonths);
-  const detailRows = keyDetailRows(ad.categoryId, ad.details, {
-    yes: t("adPage.yes"),
-    no: t("adPage.no"),
-    warrantyMonths,
-  });
+  const detailRows = keyDetailRows(
+    ad.categoryId,
+    ad.details,
+    { yes: t("adPage.yes"), no: t("adPage.no"), warrantyMonths },
+    ad.subcategoryId,
+  );
 
   const providers = storefront?.about.instalmentProviders ?? [];
   const instalment =
@@ -520,9 +521,9 @@ export default async function AdPage({ params }: Props) {
                 <p className="text-3xl font-extrabold tracking-tight text-[color:var(--color-market-price)]">
                   {priceText}
                 </p>
-                {ad.perMonth && (
+                {ad.priceSuffix && ad.price !== null && (
                   <span className="text-sm font-medium text-[color:var(--color-market-text-muted)]">
-                    / month
+                    {ad.priceSuffix}
                   </span>
                 )}
                 {ad.negotiable && (

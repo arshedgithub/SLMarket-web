@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { categories } from "@/config/const/navLinks";
+import { browseCategories as categories } from "@/config/const/navLinks";
 import { localeAlternates } from "@/lib/seo/hreflang";
 import { CategoryDirectory } from "@/components/categories/CategoryDirectory";
 

@@ -1,11 +1,13 @@
 export const revalidate = 60;
+import { jobsEnabled } from "@/lib/flags";
+import { countLiveJobs } from "@/lib/jobs/home";
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BadgeCheck, MapPin, ShieldCheck, Tag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { localeAlternates } from "@/lib/seo/hreflang";
-import { categories as categoryConfig } from "@/config/const/navLinks";
+import { browseCategories } from "@/config/const/navLinks";
 import {
   featuredStripShops,
   feedStats,
@@ -77,9 +79,13 @@ export default async function HomePage({
     (a) => a.deal === "coupon" || a.deal === "offer",
   ).length;
   const stats = feedStats(ads);
+  // Jobs are real vacancies from the jobs site while it is on (their old
+  // marketplace ads are not in the feed), so the Jobs tile counts those.
+  if (jobsEnabled())
+    stats.byCategory.jobs = await countLiveJobs().catch(() => 0);
   const heroSearches = await getPopularSearches(ads);
 
-  const allCategories = categoryConfig.map((c) => ({
+  const allCategories = browseCategories.map((c) => ({
     id: c.id,
     name: tCat(`${c.id}.name`),
     iconName: c.icon,
@@ -183,7 +189,7 @@ export default async function HomePage({
         <CategoryGrid
           heading={t("browse.heading")}
           moreLabel={t("browse.more")}
-          items={categoryConfig.map((category) => {
+          items={browseCategories.map((category) => {
             const count = stats.byCategory[category.id] ?? 0;
             return {
               id: category.id,
